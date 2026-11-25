@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">Saigon Hums</string>
     <string name="exhibition">Triển lãm âm thanh Sài Gòn</string>
+    <string name="location">%1$s · %2$s</string>
+    <string name="listen">Nghe thử</string>
+    <string name="stop">Dừng</string>
+    <string name="retry">Lỗi phát âm · Thử lại</string>
+    <string name="audio_action">%1$s · %2$s</string>
 </resources>
