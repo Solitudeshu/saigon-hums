@@ -1,0 +1,16 @@
+# Android Studio, Gradle and machine-specific state
+.idea/
+*.iml
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.cxx/
+.externalNativeBuild/
+captures/
+
+# Local signing material and Python caches
+*.jks
+*.keystore
+__pycache__/
+*.pyc
