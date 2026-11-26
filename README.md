@@ -1,6 +1,6 @@
 # Saigon Hums
 
-**An Interactive Sound Map of Saigon** là triển lãm âm thanh giả lập trên Android. Chạm một điểm trên sơ đồ để xem chi tiết và thêm vào hành trình. Chạm lại để bỏ chọn. Điểm tạm đóng hiện lý do khi chạm. Để nghe, chọn *Chuông xe đầu hẻm* (K01-T01) hoặc *Mưa trên mái tôn* (K04-T01) rồi bấm **Nghe thử** ở phần chi tiết. Hai mẫu phát được trong chế độ máy bay.
+**An Interactive Sound Map of Saigon** là triển lãm âm thanh giả lập trên Android. Khám phá sáu khu theo nhịp một ngày ở Sài Gòn, lập hành trình và đăng ký suất nghe hoặc workshop. Để nghe ngoại tuyến, chạm trạm có biểu tượng loa (T01 của mỗi khu), mở phiếu chi tiết và bấm **Nghe thử**. Bấm **Dừng** để ngắt mẫu.
 
 ## Chạy ứng dụng
 
@@ -25,11 +25,13 @@ Kéo bằng một ngón để di chuyển, mở hai ngón để phóng to và đ
 
 `data/Exhibition.kt` tạo sáu khu theo thứ tự từ Chợ sớm đến Sau nửa đêm trên mặt bằng hai cột, ba hàng. Mỗi khu có 24 trạm xếp thành 6 cột × 4 hàng và hai gian hàng. Hai phòng workshop thuộc K02, K05. Hai hội trường thuộc K03, K06. Tổng cộng có **160 điểm**. Định danh, tâm và kích thước hình học, trạng thái mở/đóng, mô tả và suất tham dự thuộc danh mục Kotlin độc lập với Activity.
 
-Trạm K01-T24 đóng để thay tai nghe. K01-T02 mở và chỉ có mô tả. Bốn suất WS-01, HALL-01, WS-02, HALL-02 lần lượt còn 9, 0, 10, 1 chỗ ban đầu. Sáu trạm nghe tiêu biểu có biểu tượng loa. Hai trạm đã có WAV hiển thị nút phát khi mở chi tiết.
+Trạm K01-T24 đóng để thay tai nghe. K01-T02 mở và chỉ có mô tả. Bốn suất WS-01, HALL-01, WS-02 và HALL-02 lần lượt còn 9, 0, 10 và 1 chỗ lúc bắt đầu phiên. Phiếu chi tiết hiển thị giờ, sức chứa và số chỗ còn. **Đăng ký** giữ một chỗ cho người dùng trong phiên, kể cả sau khi xóa phòng khỏi hành trình.
 
 ## Sơ đồ và tương tác
 
-Một `MapCanvasView` vẽ cả 160 điểm. `MapViewModel` giữ một `MapSelection` gồm tiêu điểm, dãy ID theo thứ tự thêm và trạng thái mở/thu của sheet. Chạm điểm mở sẽ thêm hoặc bỏ đúng ID. Chạm điểm đóng chỉ đổi tiêu điểm và hiện lý do. Xóa một dòng giữ nguyên tiêu điểm, kể cả khi đang xem chính điểm vừa xóa. Canvas dựng dấu chọn và đường nối từ cùng dãy ID mà `ItineraryAdapter` dùng cho danh sách.
+Một `MapCanvasView` vẽ cả 160 điểm. `MapViewModel` giữ tiêu điểm, dãy ID theo thứ tự thêm, trạng thái mở/thu của sheet, hai điều kiện lọc và tập mã suất đã đăng ký. Chạm điểm mở sẽ thêm hoặc bỏ đúng ID. Chạm điểm đóng chỉ đổi tiêu điểm và hiện lý do. Xóa một dòng giữ nguyên tiêu điểm. Canvas dựng dấu chọn và đường nối từ cùng dãy ID mà danh sách sử dụng.
+
+Hai phím phía trên bản đồ cho phép chọn khu và loại điểm. Khi chọn cả hai, chỉ các điểm thỏa cả hai điều kiện còn nhận chạm. Mục ngoài bộ lọc vẫn giữ số thứ tự trong hành trình. Chạm dòng đó rồi chọn **Xóa lọc và định vị** để tìm lại trên bản đồ. **Hủy** giữ góc nhìn hiện tại.
 
 Sheet là Android View hai mức có tay nắm kéo/chạm và danh sách cuộn dùng lại các View của dòng. Ở màn dọc, sheet chiếm phần dưới. Ở màn ngang, sheet nằm trong cột cạnh bản đồ. Khi định vị, camera đưa tâm điểm vào giữa phần bản đồ còn thấy, phóng đến ít nhất 2× và chặn ở mép. **Toàn cảnh** đưa camera về mức vừa khung hiện tại. Xoay máy tính lại góc nhìn, giữ thứ tự, tiêu điểm và trạng thái sheet.
 
@@ -45,19 +47,34 @@ Radio Atelier lấy nét cong của chiếc radio Ekco AD-65 cho biểu tượng
 
 ## Nguồn âm thanh
 
-Script `python tools/generate_audio.py` tái tạo ba WAV trong `app/src/main/res/raw/` bằng thư viện chuẩn và seed cố định. Hai mẫu triển lãm dài 8 giây, PCM mono 16-bit, 24 kHz. Chuông có hai lần gõ ngân tắt dần. Mưa có nhiều va chạm ngắn trên nền nhiễu. `PreviewPlayer` giữ một bộ phát, giải phóng khi đổi trạm, phát hết, gặp lỗi hoặc Activity mất trạng thái tương tác.
+Sáu mẫu triển lãm là **âm thanh mô phỏng bằng code**. Chạy `python tools/generate_audio.py` để tái tạo sáu WAV dài 8 giây và tiếng nấc phím trong `app/src/main/res/raw/`. Script dùng thư viện chuẩn Python, seed cố định cho thành phần ngẫu nhiên và PCM mono 16-bit, 24 kHz.
+
+| Trạm | Tệp | Cách tạo âm |
+|---|---|---|
+| K01-T01 | `bicycle_bell.wav` | Hai lần gõ làm các họa âm chuông ngân tắt dần. |
+| K02-T01 | `coffee_drips.wav` | Từng giọt rời, lên cao độ rồi ngân nhẹ trong tách. |
+| K03-T01 | `noon_fan.wav` | Tiếng mô-tơ trầm và luồng gió điều biên theo nhịp cánh quạt. |
+| K04-T01 | `rain_on_tin.wav` | Các va chạm ngắn kích thích cộng hưởng mái tôn. |
+| K05-T01 | `river_water.wav` | Nhiễu lọc thành từng đợt sóng dâng và lắng. |
+| K06-T01 | `night_crickets.wav` | Những cụm xung cao ngắt quãng. |
+
+`PreviewPlayer` giữ một bộ phát. Đổi điểm, phát hết, xoay máy hoặc đưa app xuống nền đều dừng mẫu. Khi khởi tạo bộ phát lỗi, nút nghe cho phép thử lại.
 
 Tiếng nấc `dial_click.wav` dài 64 ms mô phỏng hai va chạm sát nhau. Để nghe, bật âm chạm hệ thống, đặt chuông ở chế độ bình thường, dừng mẫu triển lãm rồi bấm **Chú thích** hoặc **Toàn cảnh**. `DialFeedback` phát qua SoundPool.
 
 ## Kiểm thử
 
-Sáu unit test trong `ExhibitionTest` kiểm số lượng, thứ tự, ID duy nhất, lưới, trạng thái gốc, suất và ánh xạ hai mẫu nghe. Đã tái sinh cả ba WAV và đối chiếu từng byte với tài nguyên trong APK.
+Các test dữ liệu kiểm số lượng, thứ tự, ID duy nhất, lưới, trạng thái gốc, bốn suất và ánh xạ sáu mẫu. Test trạng thái kiểm phép lọc AND, chống đăng ký lặp, phòng đóng và việc giữ đăng ký sau khi bỏ phòng khỏi hành trình.
 
-Trên AVD Medium Phone API 37 (Android 17), bản debug đã cài và mở được. **15/15 unit test** và **4/4 test trên thiết bị** đạt. Lint có 0 lỗi và 10 cảnh báo. Phép đổi tọa độ có dung sai 0,001 đơn vị. Test trên thiết bị đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
+Trên AVD Medium Phone API 37 (Android 17), test cử chỉ đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
 
 Khi sheet mở và hành trình có hai điểm, AVD 1080 × 2400 dùng GPU Intel Iris Xe ghi 516 khung trong 20,7 giây pan/pinch. Thời gian khung hình p50 là 18,05 ms, p95 là 19,47 ms, tối đa 35,94 ms. Khi ngừng thao tác, không có lượt vẽ thêm trong 1,2 giây.
 
-Với K01-T01 → K02-T01 → K04-T01, xóa điểm giữa làm đường nối chuyển thẳng từ điểm đầu đến điểm cuối. Sheet giữ đúng điểm đang xem dù vừa định vị điểm giữa hay đang xem điểm cuối. Đã cuộn qua đủ 18 trạm rồi xóa dòng cuối còn 17. Trong hành trình ba điểm, hai lần chạm nhanh nút Xóa của dòng cuối chỉ bỏ một điểm. Xoay dọc–ngang–dọc giữ thứ tự, tiêu điểm và mức mở của sheet. Phần giữ bộ lọc và đăng ký sau Reset hoặc xoay sẽ kiểm ở P4.
+Với K01-T01 → K02-T01 → K04-T01, xóa điểm giữa làm đường nối chuyển thẳng từ điểm đầu đến điểm cuối. Sheet giữ đúng điểm đang xem dù vừa định vị điểm giữa hay đang xem điểm cuối. Đã cuộn qua đủ 18 trạm rồi xóa dòng cuối còn 17. Trong hành trình ba điểm, hai lần chạm nhanh nút Xóa của dòng cuối chỉ bỏ một điểm. Xoay dọc–ngang–dọc giữ thứ tự, tiêu điểm và mức mở của sheet.
+
+Bản P4 đạt **18/18 unit test và 7/7 test Android** trên Medium Phone API 37. Lint ghi 0 lỗi và 9 cảnh báo. Sáu mẫu trên bản cài phát được trong chế độ máy bay và khớp từng byte với kết quả chạy lại script. Việc đánh giá âm sắc và âm lượng trên loa điện thoại còn chờ người nghe.
+
+Trong lượt demo ngoại tuyến, sau khi định vị trạm mưa, xóa chuông và đăng ký chỗ cuối, hành trình còn **K04-T01 → K06-H01**. Hai lần chạm đăng ký trong 93 ms chỉ lấy một chỗ. Bấm Toàn cảnh rồi xoay dọc–ngang–dọc vẫn giữ bộ lọc, tiêu điểm và vé HALL-02. Phiếu hiện **Đã đăng ký**, còn 0 chỗ.
 
 ## Nhật ký sử dụng AI
 
@@ -70,3 +87,4 @@ Với K01-T01 → K02-T01 → K04-T01, xóa điểm giữa làm đường nối 
 | OpenAI Codex và Figwright | Thiết kế Radio Atelier, tạo vector radio và phím, đồng bộ XML/Canvas, đóng gói Xanh Mono và tổng hợp SFX. | Rà tiếng Việt và đích tương tác trên 34 màn prototype. Kiểm hai hướng ở cỡ chữ 130%, phát/dừng và điều kiện phát tiếng nấc trên AVD. Test pinch chờ khung hình hiển thị và giữ dung sai 2 px. Bốn mẫu triển lãm còn lại thuộc P4. |
 | OpenAI Codex và Figwright | Đối chiếu hai nhánh xóa điểm giữa với thiết kế Radio Atelier. Mở rộng `MapViewModel`, viết `ItinerarySheet`, danh sách và thao tác định vị trong `MapCamera`. | Khi đã cuộn danh sách ở màn ngang, chạm bản đồ từng để tiêu đề điểm mới nằm ngoài vùng nhìn. Đã đưa danh sách về đầu và thêm test thiết bị `mapTapRevealsDetailsAfterScrollingTheItinerary`. Bản P3 đạt 15 unit test và 4 test thiết bị. |
 | OpenAI Codex và Figwright | Chọn Bricolage Grotesque và Alegreya cho Radio Atelier, đồng bộ chữ trên phím, Canvas và phiếu hành trình. | Đối chiếu dấu tiếng Việt trong font, ảnh bản cài dọc/ngang ở cỡ chữ 100% và 130%. Nới cột chi tiết khi màn ngang đủ rộng để dòng tên triển lãm vừa khung. 15 unit test và 4 test thiết bị đạt. |
+| OpenAI Codex và Figwright | Đối chiếu các màn lọc, định vị, nghe và đặt chỗ. Triển khai bộ lọc chung cho Canvas/sheet, đăng ký theo mã suất và bốn WAV còn lại. | Đo điểm ngoài lọc trên ảnh và thử chạm, đối chiếu số chỗ khi chạm lặp, kiểm trạng thái sau Reset và xoay. Dùng chế độ máy bay, log MediaPlayer và kiểm thử lỗi khởi tạo để xác nhận vòng đời phát. |

@@ -1,16 +1,31 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <vn.edu.saigonhums.map.MapCanvasView android:id="@+id/map_canvas"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
-        android:contentDescription="@string/map_description" />
-    <ScrollView android:id="@+id/legend" android:layout_gravity="top|end"
-        android:layout_width="240dp" android:layout_height="wrap_content"
-        android:layout_margin="8dp" android:background="@drawable/ticket_paper"
-        android:elevation="5dp" android:visibility="gone"
-        android:clickable="true" android:focusable="true">
-        <TextView android:id="@+id/legend_copy" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:padding="16dp" android:textColor="@color/ink" android:textSize="14sp"
-            android:lineSpacingExtra="2dp" android:text="@string/legend_text" />
-    </ScrollView>
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingStart="12dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/zone_filter" style="@style/FilterKey" />
+            <Button android:id="@+id/type_filter" style="@style/FilterKey" />
+            <Button android:id="@+id/clear_filter" style="@style/FilterKey" android:text="@string/clear_filter" />
+        </LinearLayout>
+    </HorizontalScrollView>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <vn.edu.saigonhums.map.MapCanvasView android:id="@+id/map_canvas"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+            android:contentDescription="@string/map_description" />
+        <TextView android:id="@+id/no_matches" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:background="@drawable/ticket_paper" android:padding="12dp"
+            android:text="@string/no_matches" android:textColor="@color/ink" android:visibility="gone"
+            android:accessibilityLiveRegion="polite" />
+        <ScrollView android:id="@+id/legend" android:layout_gravity="top|end"
+            android:layout_width="240dp" android:layout_height="wrap_content"
+            android:layout_margin="8dp" android:background="@drawable/ticket_paper"
+            android:elevation="5dp" android:visibility="gone"
+            android:clickable="true" android:focusable="true">
+            <TextView android:id="@+id/legend_copy" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="16dp" android:textColor="@color/ink" android:textSize="14sp"
+                android:lineSpacingExtra="2dp" android:text="@string/legend_text" />
+        </ScrollView>
+    </FrameLayout>
+</LinearLayout>

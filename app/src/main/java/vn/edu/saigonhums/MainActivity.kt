@@ -1,5 +1,6 @@
 package vn.edu.saigonhums
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -14,6 +15,8 @@ import vn.edu.saigonhums.data.Access
 import vn.edu.saigonhums.data.Exhibit
 import vn.edu.saigonhums.data.Exhibition
 import vn.edu.saigonhums.map.MapCanvasView
+import vn.edu.saigonhums.map.MapFilterControls
+import vn.edu.saigonhums.sheet.SessionTickets
 import vn.edu.saigonhums.sheet.ItineraryAdapter
 import vn.edu.saigonhums.sheet.ItinerarySheet
 import vn.edu.saigonhums.state.MapSelection
@@ -27,6 +30,8 @@ class MainActivity : ComponentActivity() {
     private var focused: Exhibit? = null
     private lateinit var map: MapCanvasView
     private lateinit var listen: Button
+    private lateinit var filters: MapFilterControls
+    private lateinit var tickets: SessionTickets
 
     private lateinit var sheet: ItinerarySheet
     private lateinit var list: ListView
@@ -64,10 +69,23 @@ class MainActivity : ComponentActivity() {
         listen.isSoundEffectsEnabled = false
         listen.setOnClickListener { focused?.sound?.let(player::toggle) }
         val model = ViewModelProvider(this)[MapViewModel::class.java]
+        filters = MapFilterControls(this, model::setFilter)
+        tickets = SessionTickets(details.findViewById(R.id.sessions), model::book)
         rows = ItineraryAdapter(this, points, locate = { id ->
-            if (model.locate(id)) {
-                map.locate(points.getValue(id))
-                list.setSelectionFromTop(0, 0)
+            val point = points.getValue(id)
+            fun locate(clear: Boolean) {
+                if (model.locate(point, clear)) {
+                    map.locate(point)
+                    list.setSelectionFromTop(0, 0)
+                }
+            }
+            if (model.state.value!!.filter.matches(point)) {
+                locate(false)
+            } else {
+                AlertDialog.Builder(this).setTitle(R.string.outside_title)
+                    .setMessage(getString(R.string.outside_message, id, point.name))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.clear_locate) { _, _ -> locate(true) }.showExhibitionDialog()
             }
         }, remove = model::remove)
         list.adapter = rows
@@ -104,8 +122,13 @@ class MainActivity : ComponentActivity() {
         if (previous?.expanded != state.expanded) {
             sheet.show(state.expanded)
         }
-        rows.submit(if (state.expanded) state.itinerary else emptyList())
-        if (previous?.focusId != state.focusId || previous?.itinerary != state.itinerary) map.show(state)
+        rows.submit(if (state.expanded) state.itinerary else emptyList(), state.filter)
+        if (previous?.filter != state.filter) filters.show(state.filter)
+        if (previous?.focusId != state.focusId || previous?.itinerary != state.itinerary ||
+            previous.filter != state.filter) map.show(state)
+        if (previous == null || previous.focusId != state.focusId || previous.bookings != state.bookings) {
+            tickets.show(point, state)
+        }
         lastState = state
         val summary = findViewById<TextView>(R.id.summary)
         summary.text = getString(R.string.itinerary_count, state.itinerary.size)

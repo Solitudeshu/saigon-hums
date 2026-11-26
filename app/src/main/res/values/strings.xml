@@ -26,4 +26,26 @@
     <string name="stop_ordinal">%1$02d</string>
     <string name="remove">Xóa</string>
     <string name="empty_itinerary">Chưa có điểm trong hành trình</string>
+    <string name="all_zones">Tất cả các khu</string>
+    <string name="all_types">Tất cả loại điểm</string>
+    <string name="choose_zone">Lọc theo khu</string>
+    <string name="choose_type">Lọc theo loại điểm</string>
+    <string name="zone_label">%1$s · %2$s</string>
+    <string name="type_station">Trạm nghe</string>
+    <string name="type_booth">Gian hàng</string>
+    <string name="type_workshop">Phòng workshop</string>
+    <string name="type_hall">Hội trường</string>
+    <string name="clear_filter">Xóa lọc</string>
+    <string name="no_matches">Không có điểm phù hợp.</string>
+    <string name="outside_filter">%1$s · Ngoài bộ lọc</string>
+    <string name="outside_title">Định vị ngoài bộ lọc</string>
+    <string name="outside_message">Xóa bộ lọc hiện tại để định vị %1$s · %2$s?</string>
+    <string name="clear_locate">Xóa lọc và định vị</string>
+    <string name="cancel">Hủy</string>
+    <string name="session_meta">%1$s / %2$s · Sức chứa %3$d</string>
+    <string name="seats">Còn %1$d chỗ</string>
+    <string name="book">Đăng ký</string>
+    <string name="booked">Đã đăng ký</string>
+    <string name="full">Đã đầy</string>
+    <string name="room_closed">Phòng tạm đóng</string>
 </resources>

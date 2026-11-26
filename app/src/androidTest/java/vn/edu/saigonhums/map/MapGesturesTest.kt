@@ -17,6 +17,10 @@ import android.view.View
 import android.widget.ListView
 import android.widget.Button
 import android.widget.TextView
+import androidx.lifecycle.ViewModelProvider
+import vn.edu.saigonhums.data.PointType
+import vn.edu.saigonhums.state.MapFilter
+import vn.edu.saigonhums.state.MapViewModel
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -221,6 +225,34 @@ class MapGesturesTest {
         camera.towardFit(camera.pose, 1f)
         assertDot(marker(76f, 62f))
         detail(activity, "K01-T24", 2)
+    }
+
+    @Test fun resetAfterPinchPreservesBookingFiltersAndRoute() = withMap(expanded = true) { activity ->
+        tap(296f, 284f) // Rain
+        tap(449f, 631f) // Night hall
+        activity.onActivity {
+            it.findViewById<Button>(R.id.book).performClick()
+            val model = ViewModelProvider(it)[MapViewModel::class.java]
+            model.setFilter(MapFilter("K06", PointType.HALL))
+        }
+        pinch(2f)
+        pan(center(), 42f, -45f)
+        activity.onActivity { it.findViewById<Button>(R.id.reset_view).performClick() }
+        SystemClock.sleep(450)
+        camera.towardFit(camera.pose, 1f)
+        detail(activity, "K06-H01", 2)
+        activity.onActivity {
+            val state = ViewModelProvider(it)[MapViewModel::class.java].state.value!!
+            assertEquals(listOf("K04-T01", "K06-H01"), state.itinerary)
+            assertEquals(setOf("HALL-02"), state.bookings)
+            assertEquals("K06", state.filter.zoneId)
+            assertEquals("Hội trường", it.findViewById<Button>(R.id.type_filter).text.toString())
+            assertEquals("Còn 0 chỗ", it.findViewById<TextView>(R.id.seats).text.toString())
+        }
+        tap(296f, 284f)
+        detail(activity, "K06-H01", 2)
+        tap(449f, 631f)
+        detail(activity, "K06-H01", 1)
     }
 
     @Test fun limitedPanAndZoomDoNotChangeSelection() = withMap { activity ->

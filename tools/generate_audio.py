@@ -1,4 +1,4 @@
-"""Synthesize the two exhibition previews and radio control sound as 24 kHz mono PCM WAV files."""
+"""Synthesize six exhibition previews and the radio control sound as 24 kHz mono PCM WAV files."""
 import math
 import random
 import struct
@@ -47,6 +47,66 @@ def rain_on_tin():
     return samples
 
 
+def coffee_drips():
+    rng = random.Random(20201)
+    samples = [0.0] * FRAMES
+    start = 0.35
+    while start < SECONDS:
+        offset = round(start * RATE)
+        pitch = rng.uniform(630, 910)
+        gain = rng.uniform(0.65, 1.0)
+        for i in range(min(round(0.25 * RATE), FRAMES - offset)):
+            t = i / RATE
+            # The bubble rises in pitch, followed by a short porcelain resonance.
+            bubble = math.sin(math.tau * pitch * (t + 3 * t * t)) * math.exp(-55 * t)
+            cup = 0.35 * math.sin(math.tau * 1820 * t) * math.exp(-24 * t)
+            samples[offset + i] += gain * min(t / 0.002, 1) * (bubble + cup)
+        start += rng.uniform(0.48, 0.91)
+    return samples
+
+
+def noon_fan():
+    rng = random.Random(30301)
+    samples = []
+    air = 0.0
+    for i in range(FRAMES):
+        t = i / RATE
+        air += 0.09 * (rng.uniform(-1, 1) - air)
+        blades = 0.7 + 0.3 * math.cos(math.tau * 18 * t)
+        motor = math.sin(math.tau * 105 * t) + 0.32 * math.sin(math.tau * 210 * t)
+        samples.append(blades * (0.21 * motor + air))
+    return samples
+
+
+def river_water():
+    rng = random.Random(50501)
+    samples = []
+    swell = foam = 0.0
+    for i in range(FRAMES):
+        t = i / RATE
+        wavelet = (0.5 - 0.5 * math.cos(math.tau * t / 2.6)) ** 2
+        swell += 0.035 * (rng.uniform(-1, 1) - swell)
+        foam += 0.29 * (rng.uniform(-1, 1) - foam)
+        samples.append((0.22 + wavelet) * swell + 0.35 * wavelet ** 3 * foam)
+    return samples
+
+
+def night_crickets():
+    rng = random.Random(60601)
+    samples = [0.0] * FRAMES
+    start = 0.25
+    while start < SECONDS:
+        pitch = rng.uniform(3380, 3630)
+        for pulse in range(rng.randint(3, 5)):
+            offset = round((start + pulse * 0.052) * RATE)
+            for i in range(min(round(0.034 * RATE), FRAMES - offset)):
+                t = i / RATE
+                envelope = math.sin(math.pi * t / 0.034) ** 2
+                samples[offset + i] += envelope * math.sin(math.tau * pitch * t)
+        start += rng.uniform(0.59, 0.95)
+    return samples
+
+
 def dial_click():
     # A short double impact and a damped wooden case resonance.
     def impact(age):
@@ -75,5 +135,9 @@ def write_wav(filename, samples, level=0.76, fade_seconds=0.06):
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     write_wav("bicycle_bell.wav", bicycle_bell())
+    write_wav("coffee_drips.wav", coffee_drips())
+    write_wav("noon_fan.wav", noon_fan(), level=0.44)
     write_wav("rain_on_tin.wav", rain_on_tin())
+    write_wav("river_water.wav", river_water())
+    write_wav("night_crickets.wav", night_crickets(), level=0.40)
     write_wav("dial_click.wav", dial_click(), level=0.33, fade_seconds=0.001)

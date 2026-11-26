@@ -69,12 +69,18 @@ internal class ExhibitionDrawing(context: Context) {
         lineTo(-3f, 2.5f); lineTo(-6f, 2.5f); close()
     }
     private val chosen = BooleanArray(points.size)
+    private val matches = BooleanArray(points.size) { true }
+    private val faded = android.graphics.PorterDuffColorFilter(
+        (floor and 0x00ffffff) or (180 shl 24), android.graphics.PorterDuff.Mode.SRC_ATOP)
     private var focusId: String? = null
 
     fun select(state: MapSelection) {
         focusId = state.focusId
         val ids = state.itinerary.toSet()
-        for (i in points.indices) chosen[i] = points[i].id in ids
+        for (i in points.indices) {
+            chosen[i] = points[i].id in ids
+            matches[i] = state.filter.matches(points[i])
+        }
         route.rewind()
         state.itinerary.forEachIndexed { index, id ->
             val shape = byId.getValue(id).footprint
@@ -113,8 +119,16 @@ internal class ExhibitionDrawing(context: Context) {
         code.color = ink
         canvas.getClipBounds(visible)
         for (i in points.indices) {
-            if (Rect.intersects(visible, drawBounds[i])) drawPoint(canvas, points[i], chosen[i], labels[i], detailed)
+            if (!Rect.intersects(visible, drawBounds[i])) continue
+            val tint = if (matches[i]) null else faded
+            fill.colorFilter = tint
+            line.colorFilter = tint
+            code.colorFilter = tint
+            drawPoint(canvas, points[i], chosen[i], labels[i], detailed)
         }
+        fill.colorFilter = null
+        line.colorFilter = null
+        code.colorFilter = null
     }
 
     private fun drawPoint(canvas: Canvas, point: Exhibit, inRoute: Boolean, label: String, detailed: Boolean) {

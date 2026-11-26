@@ -45,8 +45,9 @@ class ExhibitionTest {
             assertEquals(sound.stationName, station.name)
             assertEquals(Access.Open, station.access)
         }
-        assertEquals(mapOf(Sound.BICYCLE_BELL to R.raw.bicycle_bell, Sound.RAIN_ON_TIN to R.raw.rain_on_tin),
-            previewResources)
+        val resources = listOf(R.raw.bicycle_bell, R.raw.coffee_drips, R.raw.noon_fan,
+            R.raw.rain_on_tin, R.raw.river_water, R.raw.night_crickets)
+        assertEquals(sounds.zip(resources).toMap(), previewResources)
     }
 
     @Test fun fixturesIncludeAClosedStationAndAnOpenSilentStation() {

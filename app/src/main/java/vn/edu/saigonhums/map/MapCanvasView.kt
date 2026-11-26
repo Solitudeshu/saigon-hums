@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import kotlin.math.hypot
 import vn.edu.saigonhums.data.Exhibit
 import vn.edu.saigonhums.data.Exhibition
+import vn.edu.saigonhums.state.MapFilter
 import vn.edu.saigonhums.state.MapSelection
 
 class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
@@ -27,7 +28,14 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
     private var reset: ValueAnimator? = null
     var onPointTap: ((Exhibit) -> Unit)? = null
 
+    private var filter = MapFilter()
+    private var hitTargets = Exhibition.exhibits
+
     fun show(state: MapSelection) {
+        if (filter != state.filter) {
+            filter = state.filter
+            hitTargets = Exhibition.exhibits.filter(filter::matches)
+        }
         drawing.select(state)
         invalidate()
     }
@@ -117,7 +125,7 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
                 parent.requestDisallowInterceptTouchEvent(false)
                 if (!multiTouch && !dragged && hypot(event.x - startX, event.y - startY) <= slop) {
                     performClick()
-                    hitTest(Exhibition.exhibits, camera.pose, event.x, event.y)?.let { onPointTap?.invoke(it) }
+                    hitTest(hitTargets, camera.pose, event.x, event.y)?.let { onPointTap?.invoke(it) }
                 } else if (lastX != event.x || lastY != event.y) {
                     val before = camera.pose
                     camera.pan(event.x - lastX, event.y - lastY)

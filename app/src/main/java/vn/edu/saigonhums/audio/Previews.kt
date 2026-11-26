@@ -7,10 +7,18 @@ import vn.edu.saigonhums.data.Sound
 
 val previewResources = mapOf(
     Sound.BICYCLE_BELL to R.raw.bicycle_bell,
+    Sound.COFFEE_DRIPS to R.raw.coffee_drips,
+    Sound.NOON_FAN to R.raw.noon_fan,
     Sound.RAIN_ON_TIN to R.raw.rain_on_tin,
+    Sound.RIVER_WATER to R.raw.river_water,
+    Sound.NIGHT_CRICKETS to R.raw.night_crickets,
 )
 
-class PreviewPlayer(private val context: Context, private val onChange: () -> Unit) {
+class PreviewPlayer(
+    private val context: Context,
+    private val onChange: () -> Unit,
+    private val createPlayer: (Context, Int) -> MediaPlayer? = MediaPlayer::create,
+) {
     var playing: Sound? = null
         private set
     var failed: Sound? = null
@@ -23,7 +31,7 @@ class PreviewPlayer(private val context: Context, private val onChange: () -> Un
         if (wasPlaying) return
         val resource = previewResources[sound] ?: return
         try {
-            val next = MediaPlayer.create(context, resource)
+            val next = createPlayer(context, resource)
             if (next == null) {
                 fail(sound)
                 return

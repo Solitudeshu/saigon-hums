@@ -10,6 +10,7 @@ import android.widget.TextView
 import vn.edu.saigonhums.ExhibitionType
 import vn.edu.saigonhums.R
 import vn.edu.saigonhums.data.Exhibit
+import vn.edu.saigonhums.state.MapFilter
 
 internal class ItineraryAdapter(
     context: Context,
@@ -22,8 +23,11 @@ internal class ItineraryAdapter(
     private val station = ExhibitionType.station(context)
     private val inflater = LayoutInflater.from(context)
 
-    fun submit(order: List<String>) {
-        if (ids == order) return
+    private var filter = MapFilter()
+
+    fun submit(order: List<String>, conditions: MapFilter) {
+        if (ids == order && filter == conditions) return
+        filter = conditions
         ids = order
         notifyDataSetChanged()
     }
@@ -57,8 +61,10 @@ internal class ItineraryAdapter(
         row.id = stop.id
         row.number.text = parent.context.getString(R.string.stop_ordinal, position + 1)
         row.name.text = stop.name
-        row.code.text = stop.id
-        row.target.contentDescription = parent.context.getString(R.string.locate_stop, stop.id, stop.name)
+        val outside = !filter.matches(stop)
+        row.code.text = if (outside) parent.context.getString(R.string.outside_filter, stop.id) else stop.id
+        val target = parent.context.getString(R.string.locate_stop, stop.id, stop.name)
+        row.target.contentDescription = if (outside) parent.context.getString(R.string.outside_filter, target) else target
         row.button.contentDescription = parent.context.getString(R.string.remove_stop, stop.id)
         return view
     }
