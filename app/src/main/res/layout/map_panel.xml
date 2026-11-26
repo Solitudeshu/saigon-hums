@@ -10,7 +10,7 @@
         android:elevation="5dp" android:visibility="gone"
         android:clickable="true" android:focusable="true">
         <TextView android:id="@+id/legend_copy" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:padding="16dp" android:textColor="@color/ink" android:textSize="15sp"
+            android:padding="16dp" android:textColor="@color/ink" android:textSize="14sp"
             android:lineSpacingExtra="2dp" android:text="@string/legend_text" />
     </ScrollView>
 </FrameLayout>

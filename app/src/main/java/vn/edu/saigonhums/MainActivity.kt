@@ -40,20 +40,19 @@ class MainActivity : ComponentActivity() {
         dial = DialFeedback(this)
         val caption = ExhibitionType.caption(this)
         val display = ExhibitionType.title(this)
-        val label = ExhibitionType.label(this)
-        val body = ExhibitionType.body(this)
+        val station = ExhibitionType.station(this)
         sheet = findViewById(R.id.itinerary_sheet)
         list = findViewById(R.id.itinerary_list)
         details = layoutInflater.inflate(R.layout.point_details, list, false)
         list.addHeaderView(details, null, false)
         findViewById<TextView>(R.id.masthead).typeface = display
-        details.findViewById<TextView>(R.id.station_name).typeface = display
+        details.findViewById<TextView>(R.id.station_name).typeface = station
         details.findViewById<TextView>(R.id.point_meta).typeface = caption
-        details.findViewById<TextView>(R.id.empty_itinerary).typeface = body
+        details.findViewById<TextView>(R.id.empty_itinerary).typeface = caption
         listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_copy, R.id.legend_toggle, R.id.reset_view)
             .forEach { findViewById<TextView>(it).typeface = caption }
-        details.findViewById<TextView>(R.id.listen).typeface = label
-        details.findViewById<TextView>(R.id.description).typeface = body
+        details.findViewById<TextView>(R.id.listen).typeface = caption
+        details.findViewById<TextView>(R.id.description).typeface = ExhibitionType.description(this)
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")
             view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,

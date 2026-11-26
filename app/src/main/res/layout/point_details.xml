@@ -2,15 +2,17 @@
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:paddingBottom="8dp">
     <TextView android:id="@+id/point_meta" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/muted" />
+        android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/muted" />
     <TextView android:id="@+id/station_name" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textSize="24sp" android:textColor="@color/ink" />
+        android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:textSize="23sp" android:textColor="@color/ink" />
     <TextView android:id="@+id/description" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textSize="16sp" android:textColor="@color/muted" />
+        android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:textSize="17sp" android:lineSpacingExtra="1dp" android:textColor="@color/muted" />
     <Button android:id="@+id/listen" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:background="@drawable/listen_key" android:backgroundTint="@null"
         android:paddingLeft="14dp" android:paddingRight="14dp"
-        android:drawablePadding="8dp" android:drawableStart="@drawable/dial_play"
+        android:textSize="14sp" android:letterSpacing="0" android:drawablePadding="8dp" android:drawableStart="@drawable/dial_play"
         android:minHeight="48dp" android:textAllCaps="false" android:textColor="@color/surface"
         android:visibility="gone" />
     <TextView android:id="@+id/empty_itinerary" android:layout_width="match_parent"

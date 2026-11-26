@@ -19,7 +19,7 @@ internal class ItineraryAdapter(
 ) : BaseAdapter() {
     private var ids: List<String> = emptyList()
     private val caption = ExhibitionType.caption(context)
-    private val label = ExhibitionType.label(context)
+    private val station = ExhibitionType.station(context)
     private val inflater = LayoutInflater.from(context)
 
     fun submit(order: List<String>) {
@@ -42,7 +42,7 @@ internal class ItineraryAdapter(
 
         init {
             number.typeface = caption
-            name.typeface = label
+            name.typeface = station
             code.typeface = caption
             button.typeface = caption
             target.setOnClickListener { locate(id) }
