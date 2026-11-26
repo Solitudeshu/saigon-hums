@@ -63,6 +63,22 @@ class MapCameraTest {
         near(338f, camera.pose.y)
     }
 
+    @Test fun locateCentersTheStopWithinBoundsAndRetainsZoomOnSheetResize() {
+        camera.resize(516, 676)
+        val target = points.first { it.id == "K04-T01" }.footprint
+        camera.locate(target)
+        near(258f, camera.pose.screenX(target.x))
+        near(338f, camera.pose.screenY(target.y))
+        camera.resize(516, 520, preserveView = true)
+        near(258f, camera.pose.screenX(target.x))
+        near(338f, camera.pose.screenY(target.y))
+        near(2f, camera.pose.scale)
+        camera.locate(target)
+        near(260f, camera.pose.screenY(target.y))
+        camera.locate(points.first().footprint)
+        near(0f, camera.pose.y)
+    }
+
     @Test fun transformedHitsUseCirclesBoxesAndAisles() {
         camera.resize(516, 676)
         camera.pinch(90f, 110f, 90f, 110f, 2f)

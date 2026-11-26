@@ -34,7 +34,7 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         reset?.cancel()
-        camera.resize(w, h)
+        camera.resize(w, h, preserveView = oldw == w && oldh > 0)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -45,6 +45,12 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
         canvas.scale(pose.scale, pose.scale)
         drawing.draw(canvas, pose.scale, pose.scale >= camera.fit.scale * 1.6f)
         canvas.restore()
+    }
+
+    fun locate(point: Exhibit) {
+        reset?.cancel()
+        camera.locate(point.footprint)
+        invalidate()
     }
 
     fun resetView() {

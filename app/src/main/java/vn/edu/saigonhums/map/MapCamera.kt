@@ -20,13 +20,27 @@ class MapCamera(private val worldWidth: Float, private val worldHeight: Float) {
     var pose = fit
         private set
 
-    fun resize(width: Int, height: Int) {
+    fun resize(width: Int, height: Int, preserveView: Boolean = false) {
         if (width <= 0 || height <= 0) return
         this.width = width.toFloat()
         this.height = height.toFloat()
         val scale = min(this.width / worldWidth, this.height / worldHeight)
         fit = CameraPose(scale, (this.width - worldWidth * scale) / 2, (this.height - worldHeight * scale) / 2)
-        pose = fit
+        if (preserveView) {
+            // The sheet moves over the lower edge. Keep the map at the same scale and origin
+            // as long as the newly visible viewport can still satisfy its pan/zoom limits.
+            val retained = pose.scale.coerceIn(fit.scale, fit.scale * 4)
+            place(retained, -pose.worldX(0f) * retained, -pose.worldY(0f) * retained)
+        } else {
+            pose = fit
+        }
+    }
+
+    fun locate(shape: Footprint) = centerOn(shape.x, shape.y, maxOf(2f, pose.scale / fit.scale))
+
+    private fun centerOn(worldX: Float, worldY: Float, zoom: Float) {
+        val scale = fit.scale * zoom.coerceIn(1f, 4f)
+        place(scale, width / 2 - worldX * scale, height / 2 - worldY * scale)
     }
 
     fun pan(dx: Float, dy: Float) = place(pose.scale, pose.x + dx, pose.y + dy)

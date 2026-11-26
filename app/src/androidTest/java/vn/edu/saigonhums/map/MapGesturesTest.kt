@@ -13,6 +13,8 @@ import android.view.FrameMetrics
 import android.view.Window
 import android.view.MotionEvent
 import android.view.ViewTreeObserver
+import android.view.View
+import android.widget.ListView
 import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
@@ -32,9 +34,16 @@ class MapGesturesTest {
     private val camera = MapCamera(516f, 676f)
     private lateinit var map: MapCanvasView
 
-    private fun withMap(test: (ActivityScenario<MainActivity>) -> Unit) {
+    private fun withMap(expanded: Boolean = false, test: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { activity ->
             instrument.waitForIdleSync()
+            if (expanded) {
+                activity.onActivity { it.findViewById<View>(R.id.sheet_handle).performClick() }
+                SystemClock.sleep(350)
+                activity.onActivity { it.findViewById<Button>(R.id.reset_view).performClick() }
+                SystemClock.sleep(400)
+                instrument.waitForIdleSync()
+            }
             activity.onActivity {
                 val view = it.findViewById<MapCanvasView>(R.id.map_canvas)
                 map = view
@@ -154,7 +163,9 @@ class MapGesturesTest {
 
     private fun detail(activity: ActivityScenario<MainActivity>, id: String, count: Int) {
         activity.onActivity {
-            val name = it.findViewById<TextView>(R.id.station_name).text.toString()
+            val meta = it.findViewById<TextView>(R.id.point_meta)
+            val name = if (meta.visibility == View.VISIBLE) meta.text.toString()
+                else it.findViewById<TextView>(R.id.station_name).text.toString()
             val summary = it.findViewById<TextView>(R.id.summary).text.toString()
             assertTrue(name, name.startsWith(id))
             assertTrue(summary, summary.contains("· $count điểm"))
@@ -233,10 +244,32 @@ class MapGesturesTest {
         detail(activity, "K01-T03", 1)
     }
 
-    @Test fun renderDuringGesturesAndAtRest() = withMap { activity ->
+    @Test fun mapTapRevealsDetailsAfterScrollingTheItinerary() = withMap(expanded = true) { activity ->
+        repeat(16) { i -> tap(40f + i % 6 * 36f, 62f + i / 6 * 29f) }
+        activity.onActivity {
+            val list = it.findViewById<ListView>(R.id.itinerary_list)
+            assertEquals(17, list.count) // header plus sixteen rows
+            list.setSelection(list.count - 1)
+        }
+        instrument.waitForIdleSync()
+        activity.onActivity { assertTrue(it.findViewById<ListView>(R.id.itinerary_list).firstVisiblePosition > 0) }
+        tap(40f, 62f)
+        instrument.waitForIdleSync()
+        detail(activity, "K01-T01", 15)
+        activity.onActivity {
+            val list = it.findViewById<ListView>(R.id.itinerary_list)
+            assertEquals(0, list.firstVisiblePosition)
+            assertEquals(list.paddingTop, list.getChildAt(0).top)
+        }
+    }
+
+    @Test fun renderDuringGesturesAndAtRest() = withMap(expanded = true) { activity ->
         tap(112f, 62f)
         tap(184f, 313f)
         pinch(2f)
+        activity.onActivity {
+            assertEquals(3, it.findViewById<ListView>(R.id.itinerary_list).count)
+        }
         val frameMs = mutableListOf<Double>()
         var draws = 0
         val counter = ViewTreeObserver.OnDrawListener { draws++ }

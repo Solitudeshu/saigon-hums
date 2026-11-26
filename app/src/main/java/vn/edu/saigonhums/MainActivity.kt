@@ -1,33 +1,38 @@
 package vn.edu.saigonhums
 
 import android.os.Bundle
-import vn.edu.saigonhums.audio.DialFeedback
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.Button
-import android.widget.ScrollView
+import android.widget.ListView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModelProvider
+import vn.edu.saigonhums.audio.DialFeedback
 import vn.edu.saigonhums.audio.PreviewPlayer
 import vn.edu.saigonhums.audio.previewResources
 import vn.edu.saigonhums.data.Access
 import vn.edu.saigonhums.data.Exhibit
 import vn.edu.saigonhums.data.Exhibition
 import vn.edu.saigonhums.map.MapCanvasView
+import vn.edu.saigonhums.sheet.ItineraryAdapter
+import vn.edu.saigonhums.sheet.ItinerarySheet
 import vn.edu.saigonhums.state.MapSelection
 import vn.edu.saigonhums.state.MapViewModel
 
 class MainActivity : ComponentActivity() {
     private val points = Exhibition.exhibits.associateBy { it.id }
+    private val zoneNames = Exhibition.zones.associate { it.id to it.name }
     private val player = PreviewPlayer(this, ::updateAudio)
     private lateinit var dial: DialFeedback
     private var focused: Exhibit? = null
     private lateinit var map: MapCanvasView
     private lateinit var listen: Button
+
+    private lateinit var sheet: ItinerarySheet
+    private lateinit var list: ListView
+    private lateinit var rows: ItineraryAdapter
+    private lateinit var details: View
+    private var lastState: MapSelection? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,11 +42,18 @@ class MainActivity : ComponentActivity() {
         val display = ExhibitionType.title(this)
         val label = ExhibitionType.label(this)
         val body = ExhibitionType.body(this)
-        listOf(R.id.masthead, R.id.station_name).forEach { findViewById<TextView>(it).typeface = display }
+        sheet = findViewById(R.id.itinerary_sheet)
+        list = findViewById(R.id.itinerary_list)
+        details = layoutInflater.inflate(R.layout.point_details, list, false)
+        list.addHeaderView(details, null, false)
+        findViewById<TextView>(R.id.masthead).typeface = display
+        details.findViewById<TextView>(R.id.station_name).typeface = display
+        details.findViewById<TextView>(R.id.point_meta).typeface = caption
+        details.findViewById<TextView>(R.id.empty_itinerary).typeface = body
         listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_copy, R.id.legend_toggle, R.id.reset_view)
             .forEach { findViewById<TextView>(it).typeface = caption }
-        findViewById<TextView>(R.id.listen).typeface = label
-        findViewById<TextView>(R.id.description).typeface = body
+        details.findViewById<TextView>(R.id.listen).typeface = label
+        details.findViewById<TextView>(R.id.description).typeface = body
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")
             view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
@@ -49,11 +61,22 @@ class MainActivity : ComponentActivity() {
             insets
         }
         map = findViewById(R.id.map_canvas)
-        listen = findViewById(R.id.listen)
+        listen = details.findViewById(R.id.listen)
         listen.isSoundEffectsEnabled = false
         listen.setOnClickListener { focused?.sound?.let(player::toggle) }
         val model = ViewModelProvider(this)[MapViewModel::class.java]
-        map.onPointTap = model::tap
+        rows = ItineraryAdapter(this, points, locate = { id ->
+            if (model.locate(id)) {
+                map.locate(points.getValue(id))
+                list.setSelectionFromTop(0, 0)
+            }
+        }, remove = model::remove)
+        list.adapter = rows
+        sheet.onExpansionRequest = model::setExpanded
+        map.onPointTap = { point ->
+            model.tap(point)
+            list.setSelectionFromTop(0, 0)
+        }
         model.state.observe(this, ::render)
         val reset = findViewById<Button>(R.id.reset_view)
         reset.isSoundEffectsEnabled = false
@@ -76,15 +99,24 @@ class MainActivity : ComponentActivity() {
         val point = points[state.focusId]
         if (focused?.id != point?.id) {
             player.stop()
-            findViewById<ScrollView>(R.id.details_scroll).scrollTo(0, 0)
         }
         focused = point
-        map.show(state)
+        val previous = lastState
+        if (previous?.expanded != state.expanded) {
+            sheet.show(state.expanded)
+        }
+        rows.submit(if (state.expanded) state.itinerary else emptyList())
+        if (previous?.focusId != state.focusId || previous?.itinerary != state.itinerary) map.show(state)
+        lastState = state
         val summary = findViewById<TextView>(R.id.summary)
-        val title = findViewById<TextView>(R.id.station_name)
-        val description = findViewById<TextView>(R.id.description)
+        summary.text = getString(R.string.itinerary_count, state.itinerary.size)
+        val title = details.findViewById<TextView>(R.id.station_name)
+        val meta = details.findViewById<TextView>(R.id.point_meta)
+        meta.visibility = if (point == null) View.GONE else View.VISIBLE
+        details.findViewById<View>(R.id.empty_itinerary).visibility =
+            if (state.expanded && state.itinerary.isEmpty()) View.VISIBLE else View.GONE
+        val description = details.findViewById<TextView>(R.id.description)
         if (point == null) {
-            summary.setText(R.string.empty_summary)
             title.setText(R.string.tap_hint)
             description.setText(R.string.gesture_hint)
         } else {
@@ -94,15 +126,13 @@ class MainActivity : ComponentActivity() {
                 point.id in state.itinerary -> R.string.chosen_state
                 else -> R.string.open_state
             }
-            summary.text = getString(R.string.point_summary, state.itinerary.size, getString(status))
-            title.text = SpannableString(getString(R.string.point_title, point.id, point.name)).apply {
-                setSpan(RelativeSizeSpan(0.62f), 0, point.id.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(ForegroundColorSpan(getColor(R.color.muted)), 0, point.id.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
+            meta.text = getString(R.string.point_meta, point.id, zoneNames.getValue(point.zoneId), getString(status))
+            title.text = point.name
             description.text = if (closed == null) point.description
                 else getString(R.string.closed_detail, closed.reason, point.description)
         }
         updateAudio()
+        if (previous?.expanded != state.expanded) list.setSelectionFromTop(0, 0)
     }
 
     private fun updateAudio() {
