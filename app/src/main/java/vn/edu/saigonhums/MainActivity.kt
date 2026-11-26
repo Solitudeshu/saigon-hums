@@ -1,19 +1,27 @@
 package vn.edu.saigonhums
 
-import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.ViewModelProvider
 import vn.edu.saigonhums.audio.PreviewPlayer
 import vn.edu.saigonhums.audio.previewResources
+import vn.edu.saigonhums.data.Access
+import vn.edu.saigonhums.data.Exhibit
 import vn.edu.saigonhums.data.Exhibition
-import vn.edu.saigonhums.data.Sound
+import vn.edu.saigonhums.map.MapCanvasView
+import vn.edu.saigonhums.state.MapSelection
+import vn.edu.saigonhums.state.MapViewModel
 
-class MainActivity : Activity() {
-    private val player = PreviewPlayer(this, ::updateButtons)
-    private val buttons = mutableMapOf<Sound, Button>()
+class MainActivity : ComponentActivity() {
+    private val points = Exhibition.exhibits.associateBy { it.id }
+    private val player = PreviewPlayer(this, ::updateAudio)
+    private var focused: Exhibit? = null
+    private lateinit var map: MapCanvasView
+    private lateinit var listen: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,33 +32,62 @@ class MainActivity : Activity() {
                 insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             insets
         }
-        val container = findViewById<LinearLayout>(R.id.previews)
-        for (zone in Exhibition.zones) {
-            for (point in zone.exhibits) {
-                val sound = point.sound ?: continue
-                if (sound !in previewResources) continue
-                val card = layoutInflater.inflate(R.layout.preview_card, container, false)
-                card.findViewById<TextView>(R.id.location).text = getString(R.string.location, point.id, zone.name)
-                card.findViewById<TextView>(R.id.station_name).text = point.name
-                card.findViewById<TextView>(R.id.description).text = point.description
-                val button = card.findViewById<Button>(R.id.listen)
-                button.setOnClickListener { player.toggle(sound) }
-                buttons[sound] = button
-                container.addView(card)
-            }
+        map = findViewById(R.id.map_canvas)
+        listen = findViewById(R.id.listen)
+        listen.setOnClickListener { focused?.sound?.let(player::toggle) }
+        val model = ViewModelProvider(this)[MapViewModel::class.java]
+        map.onPointTap = model::tap
+        model.state.observe(this, ::render)
+        findViewById<Button>(R.id.reset_view).setOnClickListener { map.resetView() }
+        val legend = findViewById<View>(R.id.legend)
+        val toggle = findViewById<Button>(R.id.legend_toggle)
+        toggle.setOnClickListener {
+            val opening = legend.visibility != View.VISIBLE
+            legend.visibility = if (opening) View.VISIBLE else View.GONE
+            toggle.setText(if (opening) R.string.legend_close else R.string.legend_open)
         }
-        updateButtons()
     }
 
-    private fun updateButtons() {
-        for ((sound, button) in buttons) {
-            button.setText(when (sound) {
-                player.playing -> R.string.stop
-                player.failed -> R.string.retry
-                else -> R.string.listen
-            })
-            button.contentDescription = getString(R.string.audio_action, button.text, sound.stationName)
+    private fun render(state: MapSelection) {
+        val point = points[state.focusId]
+        if (focused?.id != point?.id) {
+            player.stop()
+            findViewById<ScrollView>(R.id.details_scroll).scrollTo(0, 0)
         }
+        focused = point
+        map.show(state)
+        val summary = findViewById<TextView>(R.id.summary)
+        val title = findViewById<TextView>(R.id.station_name)
+        val description = findViewById<TextView>(R.id.description)
+        if (point == null) {
+            summary.setText(R.string.empty_summary)
+            title.setText(R.string.tap_hint)
+            description.setText(R.string.gesture_hint)
+        } else {
+            val closed = point.access as? Access.Closed
+            val status = when {
+                closed != null -> R.string.closed_state
+                point.id in state.itinerary -> R.string.chosen_state
+                else -> R.string.open_state
+            }
+            summary.text = getString(R.string.point_summary, state.itinerary.size, getString(status))
+            title.text = getString(R.string.point_title, point.id, point.name)
+            description.text = if (closed == null) point.description
+                else getString(R.string.closed_detail, closed.reason, point.description)
+        }
+        updateAudio()
+    }
+
+    private fun updateAudio() {
+        val sound = focused?.sound
+        listen.visibility = if (sound in previewResources) View.VISIBLE else View.GONE
+        if (sound == null || sound !in previewResources) return
+        listen.setText(when (sound) {
+            player.playing -> R.string.stop
+            player.failed -> R.string.retry
+            else -> R.string.listen
+        })
+        listen.contentDescription = getString(R.string.audio_action, listen.text, sound.stationName)
     }
 
     override fun onPause() {

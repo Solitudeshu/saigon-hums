@@ -1,7 +1,20 @@
 <resources>
     <string name="app_name">Saigon Hums</string>
     <string name="exhibition">Triển lãm âm thanh Sài Gòn</string>
-    <string name="location">%1$s · %2$s</string>
+    <string name="legend_open">Chú thích</string>
+    <string name="legend_close">Ẩn chú thích</string>
+    <string name="reset_view">Toàn cảnh</string>
+    <string name="map_description">Sơ đồ triển lãm, sáu khu và 160 điểm tham quan</string>
+    <string name="legend_text"><b>Loại điểm</b>\n⊙  Trạm nghe · loa ở trạm tiêu biểu\n▣  Gian hàng · biểu tượng quầy\n＋  Phòng workshop\nⅢ  Hội trường\n\n<b>Trạng thái</b>\nViền xanh · Có thể ghé\n✔  Nền xanh · Trong hành trình\n🔒  Nền xám · Tạm đóng\nViền cam · Điểm đang xem\nNét cam · Thứ tự hành trình</string>
+    <string name="empty_summary">Hành trình · 0 điểm</string>
+    <string name="tap_hint">Chạm một điểm để bắt đầu</string>
+    <string name="gesture_hint">Kéo để di chuyển. Dùng hai ngón để phóng to và xem mã trạm.</string>
+    <string name="point_summary">Hành trình · %1$d điểm　|　%2$s</string>
+    <string name="point_title">%1$s · %2$s</string>
+    <string name="closed_detail">%1$s %2$s</string>
+    <string name="open_state">Có thể ghé</string>
+    <string name="chosen_state">Trong hành trình</string>
+    <string name="closed_state">Tạm đóng</string>
     <string name="listen">Nghe thử</string>
     <string name="stop">Dừng</string>
     <string name="retry">Lỗi phát âm · Thử lại</string>
