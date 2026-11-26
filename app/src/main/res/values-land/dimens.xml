@@ -1,0 +1,5 @@
+<resources>
+    <integer name="map_caption_visibility">2</integer>
+    <dimen name="masthead_size">30sp</dimen>
+    <dimen name="record_size">40dp</dimen>
+</resources>

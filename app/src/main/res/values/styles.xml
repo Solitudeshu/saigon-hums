@@ -1,10 +1,7 @@
 <resources>
-    <color name="paper">#FAF5E9</color>
-    <color name="ink">#242D29</color>
-    <color name="accent">#864321</color>
     <style name="ExhibitionTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/wine</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/ink</item>
     </style>

@@ -14,7 +14,7 @@ import vn.edu.saigonhums.data.Exhibition
 import vn.edu.saigonhums.state.MapSelection
 
 class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private val drawing = ExhibitionDrawing(resources.displayMetrics.density)
+    private val drawing = ExhibitionDrawing(context)
     private val camera = MapCamera(drawing.width, drawing.height)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var startX = 0f

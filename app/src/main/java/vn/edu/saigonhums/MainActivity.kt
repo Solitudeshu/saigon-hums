@@ -1,6 +1,10 @@
 package vn.edu.saigonhums
 
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.Button
 import android.widget.ScrollView
@@ -26,6 +30,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val display = ExhibitionType.title(this)
+        val label = ExhibitionType.label(this)
+        val body = ExhibitionType.body(this)
+        listOf(R.id.masthead, R.id.station_name).forEach { findViewById<TextView>(it).typeface = display }
+        listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_toggle, R.id.reset_view, R.id.listen)
+            .forEach { findViewById<TextView>(it).typeface = label }
+        listOf(R.id.legend_copy, R.id.description).forEach { findViewById<TextView>(it).typeface = body }
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")
             view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
@@ -71,7 +82,10 @@ class MainActivity : ComponentActivity() {
                 else -> R.string.open_state
             }
             summary.text = getString(R.string.point_summary, state.itinerary.size, getString(status))
-            title.text = getString(R.string.point_title, point.id, point.name)
+            title.text = SpannableString(getString(R.string.point_title, point.id, point.name)).apply {
+                setSpan(RelativeSizeSpan(0.62f), 0, point.id.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(ForegroundColorSpan(getColor(R.color.muted)), 0, point.id.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             description.text = if (closed == null) point.description
                 else getString(R.string.closed_detail, closed.reason, point.description)
         }

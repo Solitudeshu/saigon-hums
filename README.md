@@ -29,11 +29,15 @@ Trạm K01-T24 đóng để thay tai nghe. K01-T02 mở và chỉ có mô tả. 
 
 ## Sơ đồ và tương tác
 
-Một `MapCanvasView` vẽ toàn bộ mặt bằng. `MapViewModel` giữ ID đang xem và danh sách ID theo thứ tự chọn. Sơ đồ và vùng chi tiết nhận cùng một `MapSelection`. Dấu tích đánh dấu điểm đã thêm, nét cam nối các điểm theo thứ tự, viền cam cho biết điểm đang xem. Khi xoay màn hình, camera tính lại mức vừa khung và ViewModel giữ hành trình cùng tiêu điểm.
+Một `MapCanvasView` vẽ toàn bộ mặt bằng. `MapViewModel` giữ ID đang xem và danh sách ID theo thứ tự chọn. Sơ đồ và vùng chi tiết nhận cùng một `MapSelection`. Dấu tích đánh dấu điểm đã thêm, nét đỏ son nối các điểm theo thứ tự, viền đỏ son cho biết điểm đang xem. Khi xoay màn hình, camera tính lại mức vừa khung và ViewModel giữ hành trình cùng tiêu điểm.
 
 Trên từng trục, `screen = world × scale + offset`. Khi chạm, `MapCamera` đổi tọa độ cục bộ về `world = (screen − offset) / scale`. Hit-test dùng cùng tâm, bán kính hoặc kích thước hình chữ nhật mà Canvas dùng để vẽ. Với pinch, camera lấy điểm world dưới trung điểm cũ, rồi tính độ dịch để đặt điểm ấy dưới trung điểm mới. Tỉ lệ nằm từ mức vừa khung đến 4×. Camera căn giữa trục còn dư chỗ và chặn dịch ở mép trên trục còn lại.
 
 `ExhibitionDrawing` tạo trước Paint, nhãn, vùng bao và Path. Đường hành trình cập nhật khi nhận trạng thái chọn. Khi phóng to, vòng vẽ bỏ qua điểm nằm ngoài vùng nhìn. Giữa các thay đổi lựa chọn, cử chỉ hoặc hoạt ảnh reset, Canvas đứng yên.
+
+## Thiết kế và kiểu chữ
+
+Giao diện lấy cảm hứng từ bìa đĩa thu âm. Các rãnh đĩa ở đầu trang và hai đường kẻ đỏ rượu đi cùng nền giấy ngà hồng. Tên triển lãm, tên khu và tên trạm dùng Spectral SemiBold. Source Sans 3 đảm nhiệm phần chỉ dẫn, trạng thái và nút bấm. APK chứa ba tệp font tĩnh và hai giấy phép SIL Open Font License trong `assets/fonts/`. [Production Type · Spectral](https://productiontype.com/font/spectral) · [Adobe · Source Sans](https://github.com/adobe-fonts/source-sans)
 
 ## Nguồn âm thanh
 
@@ -54,3 +58,4 @@ Trong lượt kéo và zoom 20,9 giây với hai điểm trong hành trình, th�
 | OpenAI Codex | Khởi tạo cấu hình Gradle, Wrapper, manifest, Activity Kotlin và bố cục XML. | Build bằng Wrapper, cài APK debug và mở Activity qua launcher trên AVD API 37. |
 | OpenAI Codex | Xây dựng danh mục, dữ liệu suất và sáu unit test. Viết script tạo WAV, màn hình nghe thử và `PreviewPlayer`. | Đối chiếu số lượng, ID và số chỗ bằng JUnit. So WAV tái sinh với APK. Thử đổi mẫu và bấm Home trên AVD, sau đó chuyển thời điểm giải phóng bộ phát sang `onPause`. Sinh viên còn cần nghe trên loa để đánh giá độ rõ và âm lượng. |
 | OpenAI Codex | Viết Canvas, camera, hit-test, trạng thái ViewModel, bố cục dọc/ngang và các test cử chỉ. | Đối chiếu ảnh hai hướng, đo tọa độ sau pan/pinch. Lượt đầu lệch khoảng 7,5 px ở một phép đo. Đã xử lý vị trí cuối khi nhấc ngón và đợi khung hình hiển thị trước khi lấy ảnh. Chạy lại toàn bộ test đạt. Phép đo render hiện dùng vùng chi tiết cố định. |
+| OpenAI Codex và Figwright | Thiết kế bìa đĩa, đồng bộ màu và font trong Views/XML và Canvas. | Build và cài lại trên Medium Phone API 37, kiểm giao diện dọc/ngang, chú thích, điểm đóng và nút nghe. 12 unit test và 3 test thiết bị đạt. Đã sửa kiểm thử màu để lấy mực của ký hiệu từ tài nguyên được vẽ. |

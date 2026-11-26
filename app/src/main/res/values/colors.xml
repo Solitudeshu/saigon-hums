@@ -1,0 +1,13 @@
+<resources>
+    <color name="paper">#F6EFEB</color>
+    <color name="surface">#FFFAF6</color>
+    <color name="ink">#30262B</color>
+    <color name="wine">#73293E</color>
+    <color name="muted">#69565D</color>
+    <color name="rule">#C6ADB0</color>
+    <color name="aisle">#E8DCD8</color>
+    <color name="tint">#EBD9DC</color>
+    <color name="open">#604552</color>
+    <color name="route">#A23E37</color>
+    <color name="closed">#655F62</color>
+</resources>

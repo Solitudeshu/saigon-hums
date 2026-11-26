@@ -1,11 +1,13 @@
 package vn.edu.saigonhums.map
 
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.Typeface
+import vn.edu.saigonhums.R
+import vn.edu.saigonhums.ExhibitionType
 import kotlin.math.ceil
 import kotlin.math.floor
 import vn.edu.saigonhums.data.Access
@@ -16,7 +18,8 @@ import vn.edu.saigonhums.data.PointType
 import vn.edu.saigonhums.state.MapSelection
 
 /** All dimensions in this drawing, including the tap footprints, are floor-plan units. */
-internal class ExhibitionDrawing(private val density: Float) {
+internal class ExhibitionDrawing(context: Context) {
+    private val density = context.resources.displayMetrics.density
     private val zones = Exhibition.zones.toTypedArray()
     private val points = Exhibition.exhibits.toTypedArray()
     private val byId = points.associateBy { it.id }
@@ -33,15 +36,15 @@ internal class ExhibitionDrawing(private val density: Float) {
             ceil(shape.x + halfWidth + 4).toInt(), ceil(shape.y + halfHeight + 10).toInt())
     }
 
-    private val ink = Color.rgb(39, 51, 44)
-    private val open = Color.rgb(45, 93, 82)
-    private val selected = Color.rgb(12, 91, 62)
-    private val closed = Color.rgb(85, 83, 83)
-    private val rust = Color.rgb(150, 62, 25)
-    private val floor = Color.rgb(252, 249, 240)
-    private val walls = Color.rgb(162, 150, 126)
-    private val roomColors = intArrayOf(0xFFFFEDD6.toInt(), 0xFFE7EFDE.toInt(), 0xFFF6EDCC.toInt(),
-        0xFFE1EEEF.toInt(), 0xFFF5E3DA.toInt(), 0xFFEAE6F1.toInt())
+    private val ink = context.getColor(R.color.ink)
+    private val open = context.getColor(R.color.open)
+    private val selected = context.getColor(R.color.wine)
+    private val closed = context.getColor(R.color.closed)
+    private val rust = context.getColor(R.color.route)
+    private val floor = context.getColor(R.color.surface)
+    private val walls = context.getColor(R.color.rule)
+    private val aisle = context.getColor(R.color.aisle)
+    private val header = context.getColor(R.color.tint)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -51,11 +54,11 @@ internal class ExhibitionDrawing(private val density: Float) {
     }
     private val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ink
-        typeface = Typeface.create("serif", Typeface.BOLD)
+        typeface = ExhibitionType.title(context)
         textSize = 17f
     }
     private val code = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = ExhibitionType.label(context)
         textSize = 11f
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
@@ -81,11 +84,11 @@ internal class ExhibitionDrawing(private val density: Float) {
 
     fun draw(canvas: Canvas, scale: Float, detailed: Boolean) {
         // The exposed strips between the six room outlines form the connecting aisles.
-        fill.color = 0xFFE9DFC9.toInt()
+        fill.color = aisle
         canvas.drawRect(0f, 0f, width, height, fill)
         title.textSize = (12f * density / scale).coerceIn(17f, 22f)
         code.textSize = (9f * density / scale).coerceIn(11f, 14f)
-        code.color = Color.WHITE
+        code.color = selected
         for (i in zones.indices) {
             val zone = zones[i]
             val box = zone.bounds
@@ -95,12 +98,10 @@ internal class ExhibitionDrawing(private val density: Float) {
             val bottom = top + box.height
             fill.color = floor
             canvas.drawRect(left, top, right, bottom, fill)
-            fill.color = roomColors[i]
+            fill.color = header
             canvas.drawRect(left, top, right, top + 30, fill)
             stroke(walls, 1f)
             canvas.drawRect(left, top, right, bottom, line)
-            fill.color = ink
-            canvas.drawRoundRect(left + 7, top + 5, left + 40, top + 25, 3f, 3f, fill)
             canvas.drawText(zone.id, left + 23.5f, top + 19f, code)
             canvas.drawText(zone.name, left + 48, top + 21, title)
         }

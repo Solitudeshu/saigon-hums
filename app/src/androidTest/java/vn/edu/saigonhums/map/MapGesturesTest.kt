@@ -1,6 +1,5 @@
 package vn.edu.saigonhums.map
 
-import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.Rect
 import android.animation.ValueAnimator
@@ -124,10 +123,11 @@ class MapGesturesTest {
         var count = 0
         var sumX = 0.0
         var sumY = 0.0
+        val openMarkerColor = map.context.getColor(R.color.open)
         try {
             for (y in position.y.roundToInt()-radius..position.y.roundToInt()+radius) {
                 for (x in position.x.roundToInt()-radius..position.x.roundToInt()+radius) {
-                    if (bitmap.getPixel(x, y) == Color.rgb(45, 93, 82)) {
+                    if (bitmap.getPixel(x, y) == openMarkerColor) {
                         sumX += x + 0.5
                         sumY += y + 0.5
                         count++
