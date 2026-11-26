@@ -10,6 +10,21 @@ class ExhibitionTest {
     private val points = Exhibition.exhibits
     private val byId = points.associateBy { it.id }
 
+    @Test fun landscapeRefoldsTheSameStopsIntoThreeColumns() {
+        val wide = Exhibition.landscapeZones
+        assertEquals(3, wide.map { it.bounds.x }.distinct().size)
+        assertEquals(2, wide.map { it.bounds.y }.distinct().size)
+        for ((regular, folded) in zones.zip(wide)) {
+            assertEquals(regular.id, folded.id)
+            assertEquals(regular.exhibits.map { it.id }, folded.exhibits.map { it.id })
+            for ((a, b) in regular.exhibits.zip(folded.exhibits)) {
+                assertEquals(a, b.copy(footprint = a.footprint))
+                assertEquals(a.footprint.x - regular.bounds.x, b.footprint.x - folded.bounds.x, 0f)
+                assertEquals(a.footprint.y - regular.bounds.y, b.footprint.y - folded.bounds.y, 0f)
+            }
+        }
+    }
+
     @Test fun sixZonesHaveExpectedTotals() {
         assertEquals(listOf("Chợ sớm", "Phố thức giấc", "Giữa trưa", "Mưa chiều", "Lên đèn", "Sau nửa đêm"),
             zones.map { it.name })

@@ -12,17 +12,17 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import vn.edu.saigonhums.data.Access
 import vn.edu.saigonhums.data.Exhibit
-import vn.edu.saigonhums.data.Exhibition
+import vn.edu.saigonhums.data.Zone
 import vn.edu.saigonhums.data.Footprint
 import vn.edu.saigonhums.data.PointType
 import vn.edu.saigonhums.state.MapSelection
 
 /** All dimensions in this drawing, including the tap footprints, are floor-plan units. */
-internal class ExhibitionDrawing(context: Context) {
+internal class ExhibitionDrawing(context: Context, private val zones: List<Zone>, exhibits: List<Exhibit>) {
     private val density = context.resources.displayMetrics.density
-    private val zones = Exhibition.zones.toTypedArray()
-    private val points = Exhibition.exhibits.toTypedArray()
+    private val points = exhibits.toTypedArray()
     private val byId = points.associateBy { it.id }
+    fun footprint(id: String) = byId.getValue(id).footprint
     val width = zones.maxOf { it.bounds.x + it.bounds.width / 2 } + 16f
     val height = zones.maxOf { it.bounds.y + it.bounds.height / 2 } + 16f
     private val labels = Array(points.size) { points[it].id.substringAfter('-') }
@@ -44,7 +44,15 @@ internal class ExhibitionDrawing(context: Context) {
     private val floor = context.getColor(R.color.surface)
     private val walls = context.getColor(R.color.rule)
     private val aisle = context.getColor(R.color.aisle)
-    private val header = context.getColor(R.color.tint)
+    private val zoneInks = intArrayOf(0xFF935044.toInt(), 0xFF575981.toInt(), 0xFF9A593C.toInt(),
+        0xFF456B82.toInt(), 0xFF86576E.toInt(), 0xFF455474.toInt())
+    private val emblems = intArrayOf(R.drawable.zone_market, R.drawable.zone_coffee, R.drawable.zone_sun,
+        R.drawable.zone_rain, R.drawable.zone_lamp, R.drawable.zone_moon).mapIndexed { i, res ->
+        requireNotNull(context.getDrawable(res)).mutate().apply {
+            setBounds(0, 0, 22, 22)
+            setTint(zoneInks[i])
+        }
+    }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -92,9 +100,8 @@ internal class ExhibitionDrawing(context: Context) {
         // The exposed strips between the six room outlines form the connecting aisles.
         fill.color = aisle
         canvas.drawRect(0f, 0f, width, height, fill)
-        title.textSize = (12f * density / scale).coerceIn(17f, 22f)
-        code.textSize = (9f * density / scale).coerceIn(11f, 14f)
-        code.color = floor
+        title.textSize = (13f * density / scale).coerceIn(17f, 20f)
+        code.textSize = (9f * density / scale).coerceIn(10f, 13f)
         for (i in zones.indices) {
             val zone = zones[i]
             val box = zone.bounds
@@ -103,15 +110,17 @@ internal class ExhibitionDrawing(context: Context) {
             val right = left + box.width
             val bottom = top + box.height
             fill.color = floor
-            canvas.drawRoundRect(left, top, right, bottom, 11f, 11f, fill)
-            fill.color = header
-            canvas.drawRoundRect(left + 4, top + 3, right - 4, top + 30, 12f, 12f, fill)
-            fill.color = selected
-            canvas.drawRoundRect(left + 6, top + 5, left + 42, top + 28, 11f, 11f, fill)
+            canvas.drawRoundRect(left, top, right, bottom, 5f, 5f, fill)
             stroke(walls, 1f)
-            canvas.drawRoundRect(left, top, right, bottom, 11f, 11f, line)
-            canvas.drawText(zone.id, left + 23.5f, top + 21f, code)
-            canvas.drawText(zone.name, left + 48, top + 23, title)
+            canvas.drawRoundRect(left, top, right, bottom, 5f, 5f, line)
+            canvas.drawLine(left + 10, top + 33, right - 10, top + 33, line)
+            canvas.save()
+            canvas.translate(left + 9, top + 5)
+            emblems[i].draw(canvas)
+            canvas.restore()
+            code.color = zoneInks[i]
+            canvas.drawText(zone.name, left + 39, top + 23, title)
+            canvas.drawText(zone.id, right - 22, top + 22, code)
         }
         stroke(rust, 2f)
         canvas.drawPath(route, line)

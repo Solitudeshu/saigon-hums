@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         details.findViewById<TextView>(R.id.station_name).typeface = station
         details.findViewById<TextView>(R.id.point_meta).typeface = caption
         details.findViewById<TextView>(R.id.empty_itinerary).typeface = caption
-        listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_copy, R.id.legend_toggle, R.id.reset_view)
+        listOf(R.id.exhibition_name, R.id.summary, R.id.legend_copy)
             .forEach { findViewById<TextView>(it).typeface = caption }
         details.findViewById<TextView>(R.id.listen).typeface = caption
         details.findViewById<TextView>(R.id.description).typeface = ExhibitionType.description(this)
@@ -104,11 +104,16 @@ class MainActivity : ComponentActivity() {
         val legend = findViewById<View>(R.id.legend)
         val toggle = findViewById<Button>(R.id.legend_toggle)
         toggle.isSoundEffectsEnabled = false
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            reset.tooltipText = reset.contentDescription
+            toggle.tooltipText = toggle.contentDescription
+        }
         toggle.setOnClickListener {
             if (player.playing == null) dial.click()
             val opening = legend.visibility != View.VISIBLE
             legend.visibility = if (opening) View.VISIBLE else View.GONE
-            toggle.setText(if (opening) R.string.legend_close else R.string.legend_open)
+            toggle.contentDescription = getString(if (opening) R.string.legend_close else R.string.legend_open)
+            if (android.os.Build.VERSION.SDK_INT >= 26) toggle.tooltipText = toggle.contentDescription
         }
     }
 

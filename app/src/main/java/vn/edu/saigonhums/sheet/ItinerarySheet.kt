@@ -92,8 +92,8 @@ class ItinerarySheet(context: Context, attrs: AttributeSet) : LinearLayout(conte
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val available = MeasureSpec.getSize(heightMeasureSpec)
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val peek = (available * if (landscape) 0.67f else 0.30f).roundToInt()
-        val full = if (landscape) available else (available * 0.62f).roundToInt()
+        val peek = (available * if (landscape) 0.80f else 0.24f).roundToInt()
+        val full = if (landscape) available else (available * 0.56f).roundToInt()
         travel = (full - peek).coerceAtLeast(1)
         val height = (peek + (full - peek) * fraction).roundToInt()
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))

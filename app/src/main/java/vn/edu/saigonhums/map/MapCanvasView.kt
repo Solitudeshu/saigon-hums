@@ -11,11 +11,15 @@ import android.graphics.Canvas
 import kotlin.math.hypot
 import vn.edu.saigonhums.data.Exhibit
 import vn.edu.saigonhums.data.Exhibition
+import android.content.res.Configuration
 import vn.edu.saigonhums.state.MapFilter
 import vn.edu.saigonhums.state.MapSelection
 
 class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private val drawing = ExhibitionDrawing(context)
+    private val zones = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+        Exhibition.landscapeZones else Exhibition.zones
+    private val points = zones.flatMap { it.exhibits }
+    private val drawing = ExhibitionDrawing(context, zones, points)
     private val camera = MapCamera(drawing.width, drawing.height)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var startX = 0f
@@ -29,12 +33,12 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
     var onPointTap: ((Exhibit) -> Unit)? = null
 
     private var filter = MapFilter()
-    private var hitTargets = Exhibition.exhibits
+    private var hitTargets = points
 
     fun show(state: MapSelection) {
         if (filter != state.filter) {
             filter = state.filter
-            hitTargets = Exhibition.exhibits.filter(filter::matches)
+            hitTargets = points.filter(filter::matches)
         }
         drawing.select(state)
         invalidate()
@@ -59,7 +63,7 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
 
     fun locate(point: Exhibit) {
         reset?.cancel()
-        camera.locate(point.footprint)
+        camera.locate(drawing.footprint(point.id))
         invalidate()
     }
 

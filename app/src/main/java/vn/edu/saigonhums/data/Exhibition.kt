@@ -34,13 +34,16 @@ object Exhibition {
                 Session("HALL-02", "Nghe Sài Gòn trong bóng tối", "20:00", 20, 19))),
     )
 
-    val zones: List<Zone> = program.mapIndexed(::createZone)
+    val zones = arrange(2)
+    val landscapeZones by lazy { arrange(3) }
     val exhibits: List<Exhibit> = zones.flatMap { it.exhibits }
 
-    private fun createZone(index: Int, program: ZoneProgram): Zone {
+    private fun arrange(columns: Int) = program.mapIndexed { index, entry -> createZone(index, entry, columns) }
+
+    private fun createZone(index: Int, program: ZoneProgram, columns: Int): Zone {
         val zoneId = "K" + twoDigits(index + 1)
-        val left = 16f + index % 2 * 256f
-        val top = 16f + index / 2 * 222f
+        val left = 16f + index % columns * 256f
+        val top = 16f + index / columns * 222f
         val bounds = Footprint.Box(left + 114f, top + 100f, 228f, 200f)
         val points = buildList {
             repeat(24) { slot ->

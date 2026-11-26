@@ -1,0 +1,8 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/tint">
+    <item><layer-list><item android:width="20dp" android:height="20dp" android:gravity="center">
+        <vector android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:strokeColor="@color/wine" android:strokeWidth="1.8" android:strokeLineCap="round"
+                android:pathData="M17,7 L7,17 M7,7 L17,17" />
+        </vector>
+    </item></layer-list></item>
+</ripple>

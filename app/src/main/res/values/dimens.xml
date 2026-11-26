@@ -1,6 +1,5 @@
 <resources>
     <dimen name="details_column_width">280dp</dimen>
-    <integer name="map_caption_visibility">0</integer>
-    <dimen name="masthead_size">38sp</dimen>
-    <dimen name="record_size">62dp</dimen>
+    <dimen name="masthead_size">34sp</dimen>
+    <dimen name="record_size">50dp</dimen>
 </resources>

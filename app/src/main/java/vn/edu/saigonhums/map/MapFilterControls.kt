@@ -59,8 +59,10 @@ internal class MapFilterControls(private val activity: Activity, change: (MapFil
 
     fun show(filter: MapFilter) {
         current = filter
-        zone.text = zoneNames[zoneIds.indexOf(filter.zoneId)]
-        type.text = typeNames[types.indexOf(filter.type)]
+        zone.text = if (filter.zoneId == null) activity.getString(R.string.zone_filter_label)
+            else zoneNames[zoneIds.indexOf(filter.zoneId)]
+        type.text = if (filter.type == null) activity.getString(R.string.type_filter_label)
+            else typeNames[types.indexOf(filter.type)]
         clear.visibility = if (filter == MapFilter()) View.GONE else View.VISIBLE
         empty.visibility = if (Exhibition.exhibits.none(filter::matches)) View.VISIBLE else View.GONE
     }
