@@ -1,6 +1,7 @@
 package vn.edu.saigonhums
 
 import android.os.Bundle
+import vn.edu.saigonhums.audio.DialFeedback
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -23,6 +24,7 @@ import vn.edu.saigonhums.state.MapViewModel
 class MainActivity : ComponentActivity() {
     private val points = Exhibition.exhibits.associateBy { it.id }
     private val player = PreviewPlayer(this, ::updateAudio)
+    private lateinit var dial: DialFeedback
     private var focused: Exhibit? = null
     private lateinit var map: MapCanvasView
     private lateinit var listen: Button
@@ -30,13 +32,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        dial = DialFeedback(this)
+        val caption = ExhibitionType.caption(this)
         val display = ExhibitionType.title(this)
         val label = ExhibitionType.label(this)
         val body = ExhibitionType.body(this)
         listOf(R.id.masthead, R.id.station_name).forEach { findViewById<TextView>(it).typeface = display }
-        listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_toggle, R.id.reset_view, R.id.listen)
-            .forEach { findViewById<TextView>(it).typeface = label }
-        listOf(R.id.legend_copy, R.id.description).forEach { findViewById<TextView>(it).typeface = body }
+        listOf(R.id.exhibition_name, R.id.map_caption, R.id.summary, R.id.legend_copy, R.id.legend_toggle, R.id.reset_view)
+            .forEach { findViewById<TextView>(it).typeface = caption }
+        findViewById<TextView>(R.id.listen).typeface = label
+        findViewById<TextView>(R.id.description).typeface = body
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")
             view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
@@ -45,14 +50,22 @@ class MainActivity : ComponentActivity() {
         }
         map = findViewById(R.id.map_canvas)
         listen = findViewById(R.id.listen)
+        listen.isSoundEffectsEnabled = false
         listen.setOnClickListener { focused?.sound?.let(player::toggle) }
         val model = ViewModelProvider(this)[MapViewModel::class.java]
         map.onPointTap = model::tap
         model.state.observe(this, ::render)
-        findViewById<Button>(R.id.reset_view).setOnClickListener { map.resetView() }
+        val reset = findViewById<Button>(R.id.reset_view)
+        reset.isSoundEffectsEnabled = false
+        reset.setOnClickListener {
+            if (player.playing == null) dial.click()
+            map.resetView()
+        }
         val legend = findViewById<View>(R.id.legend)
         val toggle = findViewById<Button>(R.id.legend_toggle)
+        toggle.isSoundEffectsEnabled = false
         toggle.setOnClickListener {
+            if (player.playing == null) dial.click()
             val opening = legend.visibility != View.VISIBLE
             legend.visibility = if (opening) View.VISIBLE else View.GONE
             toggle.setText(if (opening) R.string.legend_close else R.string.legend_open)
@@ -101,7 +114,14 @@ class MainActivity : ComponentActivity() {
             player.failed -> R.string.retry
             else -> R.string.listen
         })
+        listen.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (sound == player.playing) R.drawable.dial_stop else R.drawable.dial_play, 0, 0, 0)
         listen.contentDescription = getString(R.string.audio_action, listen.text, sound.stationName)
+    }
+
+    override fun onDestroy() {
+        dial.release()
+        super.onDestroy()
     }
 
     override fun onPause() {

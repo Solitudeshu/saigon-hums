@@ -1,4 +1,4 @@
-"""Synthesize the exhibition's offline previews as 24 kHz mono PCM WAV files."""
+"""Synthesize the two exhibition previews and radio control sound as 24 kHz mono PCM WAV files."""
 import math
 import random
 import struct
@@ -47,13 +47,26 @@ def rain_on_tin():
     return samples
 
 
-def write_wav(filename, samples):
+def dial_click():
+    # A short double impact and a damped wooden case resonance.
+    def impact(age):
+        ring = math.sin(math.tau * 870 * age) + 0.34 * math.sin(math.tau * 1580 * age)
+        return ring * math.exp(-age / 0.006)
+
+    samples = []
+    for i in range(round(0.064 * RATE)):
+        t = i / RATE
+        samples.append(impact(t) + (0.40 * impact(t - 0.012) if t >= 0.012 else 0))
+    return samples
+
+
+def write_wav(filename, samples, level=0.76, fade_seconds=0.06):
     peak = max(abs(value) for value in samples)
     pcm = bytearray(2 * len(samples))
-    fade_frames = round(0.06 * RATE)
+    fade_frames = round(fade_seconds * RATE)
     for i, value in enumerate(samples):
         fade = min(1.0, i / fade_frames, (len(samples) - 1 - i) / fade_frames)
-        struct.pack_into("<h", pcm, 2 * i, round(0.76 * 32767 * value * fade / peak))
+        struct.pack_into("<h", pcm, 2 * i, round(level * 32767 * value * fade / peak))
     with wave.open(str(RAW / filename), "wb") as output:
         output.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         output.writeframes(pcm)
@@ -63,3 +76,4 @@ if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     write_wav("bicycle_bell.wav", bicycle_bell())
     write_wav("rain_on_tin.wav", rain_on_tin())
+    write_wav("dial_click.wav", dial_click(), level=0.33, fade_seconds=0.001)

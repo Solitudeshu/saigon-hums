@@ -7,26 +7,26 @@
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:orientation="vertical">
             <TextView android:id="@+id/exhibition_name" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/exhibition" android:textAllCaps="true" android:textSize="11sp"
-                android:letterSpacing="0.09" android:textColor="@color/wine" />
+                android:text="@string/exhibition" android:textAllCaps="true" android:textSize="12sp"
+                android:letterSpacing="0.035" android:textColor="@color/wine" />
             <TextView android:id="@+id/masthead" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="@string/app_name" android:textSize="@dimen/masthead_size" android:letterSpacing="-0.035"
                 android:textColor="@color/wine" />
         </LinearLayout>
         <ImageView android:layout_width="@dimen/record_size" android:layout_height="@dimen/record_size"
-            android:importantForAccessibility="no" android:src="@drawable/record_imprint" />
+            android:importantForAccessibility="no" android:src="@drawable/dial_radio" />
     </LinearLayout>
-    <View android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginTop="6dp" android:background="@color/wine" />
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="3dp" android:background="@color/rule" />
+    <ImageView android:layout_width="match_parent" android:layout_height="10dp"
+        android:scaleType="fitXY" android:src="@drawable/dial_scale" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:orientation="horizontal">
         <TextView android:id="@+id/map_caption" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:layout_gravity="center_vertical"
             android:visibility="@integer/map_caption_visibility" android:text="@string/map_caption"
-            android:textSize="11sp" android:letterSpacing="0.08" android:textColor="@color/muted" />
-        <Button android:id="@+id/legend_toggle" style="?android:attr/borderlessButtonStyle"
+            android:textSize="12sp" android:letterSpacing="0.08" android:textColor="@color/muted" />
+        <Button android:id="@+id/legend_toggle" style="@style/DialKey"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:minHeight="48dp" android:textAllCaps="false" android:textColor="@color/wine" android:text="@string/legend_open" />
-        <Button android:id="@+id/reset_view" style="?android:attr/borderlessButtonStyle"
+        <Button android:layout_marginStart="5dp" android:id="@+id/reset_view" style="@style/DialKey"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
             android:textAllCaps="false" android:textColor="@color/wine" android:text="@string/reset_view" />
     </LinearLayout>

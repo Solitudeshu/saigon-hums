@@ -37,19 +37,25 @@ Trên từng trục, `screen = world × scale + offset`. Khi chạm, `MapCamera`
 
 ## Thiết kế và kiểu chữ
 
-Giao diện lấy cảm hứng từ bìa đĩa thu âm. Các rãnh đĩa ở đầu trang và hai đường kẻ đỏ rượu đi cùng nền giấy ngà hồng. Tên triển lãm, tên khu và tên trạm dùng Spectral SemiBold. Source Sans 3 đảm nhiệm phần chỉ dẫn, trạng thái và nút bấm. APK chứa ba tệp font tĩnh và hai giấy phép SIL Open Font License trong `assets/fonts/`. [Production Type · Spectral](https://productiontype.com/font/spectral) · [Adobe · Source Sans](https://github.com/adobe-fonts/source-sans)
+Radio Atelier lấy nét cong của chiếc radio Ekco AD-65 cho biểu tượng đầu trang, kim trên thang tần số và cặp phím men. Tên khu nằm trên bảng men, phần chi tiết như một tấm vé có đường chấm quanh mép. Giấy ngà hồng làm nền cho mực đỏ rượu và đường hành trình đỏ son. [Radio AD-65 tại Cooper Hewitt](https://www.cooperhewitt.org/2019/04/17/radio-in-the-round/)
+
+Chú thích, mã trên bản đồ và hai phím **Chú thích / Toàn cảnh** dùng Xanh Mono, mặt chữ có chân đơn cách do Lâm Bảo và Duy Đào thiết kế. Spectral SemiBold dành cho tên triển lãm, khu và trạm. Source Sans 3 dành cho đoạn mô tả và nút nghe. APK chứa bốn tệp font tĩnh và ba giấy phép SIL Open Font License trong `assets/fonts/`. [Yellow Type Foundry · Xanh Mono](https://github.com/yellow-type-foundry/xanhmono) · [Production Type · Spectral](https://productiontype.com/font/spectral) · [Adobe · Source Sans](https://github.com/adobe-fonts/source-sans)
 
 ## Nguồn âm thanh
 
-Cả hai đoạn là **âm thanh mô phỏng bằng code**. Chuông gồm hai lần gõ với các thành phần tần số ngân tắt dần. Mưa gồm nhiều va chạm ngắn xen nền nhiễu. Từ thư mục gốc, chạy `python tools/generate_audio.py` bằng Python 3 để tạo lại hai WAV trong `app/src/main/res/raw/`. Script dùng thư viện chuẩn, seed cố định, PCM mono 16-bit, 24 kHz, 8 giây mỗi mẫu. `PreviewPlayer` giữ một bộ phát và giải phóng khi đổi mẫu, phát hết, gặp lỗi hoặc Activity mất trạng thái tương tác.
+Script `python tools/generate_audio.py` tái tạo ba WAV trong `app/src/main/res/raw/` bằng thư viện chuẩn và seed cố định. Hai mẫu triển lãm dài 8 giây, PCM mono 16-bit, 24 kHz. Chuông có hai lần gõ ngân tắt dần. Mưa có nhiều va chạm ngắn trên nền nhiễu. `PreviewPlayer` giữ một bộ phát, giải phóng khi đổi trạm, phát hết, gặp lỗi hoặc Activity mất trạng thái tương tác.
+
+Tiếng nấc `dial_click.wav` dài 64 ms mô phỏng hai va chạm sát nhau. Để nghe, bật âm chạm hệ thống, đặt chuông ở chế độ bình thường, dừng mẫu triển lãm rồi bấm **Chú thích** hoặc **Toàn cảnh**. `DialFeedback` phát qua SoundPool.
 
 ## Kiểm thử
 
-Sáu unit test trong `ExhibitionTest` kiểm tra số đếm, thứ tự và tính duy nhất của ID, lưới vị trí, trạng thái gốc, suất tham dự và ánh xạ hai tài nguyên âm. Hai WAV tái sinh bằng Python 3.11 trùng từng byte với tài nguyên trong APK debug.
+Sáu unit test trong `ExhibitionTest` kiểm số lượng, thứ tự, ID duy nhất, lưới, trạng thái gốc, suất và ánh xạ hai mẫu nghe. Đã tái sinh cả ba WAV và đối chiếu từng byte với tài nguyên trong APK.
 
 Trên AVD Medium Phone API 37 (Android 17), bản debug đã cài và mở được. **12/12 unit test** và **3/3 test trên thiết bị** đạt. Lint có 0 lỗi và 10 cảnh báo. Phép đổi tọa độ có dung sai 0,001 đơn vị. Test trên thiết bị đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
 
-Trong lượt kéo và zoom 20,9 giây với hai điểm trong hành trình, thời gian khung hình của cửa sổ có trung vị 19,6 ms và phân vị 95 là 35,3 ms. Khi dừng cử chỉ, ghi nhận 0 lần vẽ lại trong 1,2 giây. Với âm thanh, lượt kiểm ở chế độ máy bay xác nhận mỗi lúc có một mẫu phát, bấm Dừng, về Home hoặc hết đoạn đều giải phóng bộ phát. Trên giao diện bản đồ đã kiểm lại nút phát của K01-T01.
+Trên cùng AVD 1080 × 2400, bài pan/pinch hai điểm chạy khoảng 20 giây mỗi lượt. Với GPU Intel Iris Xe, Radio Atelier có p50 18,1–18,3 ms và p95 lần lượt 51,1 ms (lượt đầu sau khi mở AVD) và 19,8 ms (lượt cuối). Với SwiftShader, p95 là 205–208 ms. Cả bốn lượt đều có 0 lần vẽ thêm trong 1,2 giây đứng yên. Khi cần demo trên máy này, mở AVD với tùy chọn emulator `-gpu host`. Trong bộ test của APK bàn giao, thời gian khung hình p50/p95 là 18,2/19,6 ms với GPU Intel (513 khung trong 20,5 giây).
+
+Đã kiểm nút phát/dừng, đổi trạm và về Home. Ở cỡ chữ 130%, có thể cuộn tới nút nghe trong cả hai hướng. Sheet kéo, danh sách hành trình và định vị dòng là hạng mục Android kế tiếp.
 
 ## Nhật ký sử dụng AI
 
@@ -59,3 +65,4 @@ Trong lượt kéo và zoom 20,9 giây với hai điểm trong hành trình, th�
 | OpenAI Codex | Xây dựng danh mục, dữ liệu suất và sáu unit test. Viết script tạo WAV, màn hình nghe thử và `PreviewPlayer`. | Đối chiếu số lượng, ID và số chỗ bằng JUnit. So WAV tái sinh với APK. Thử đổi mẫu và bấm Home trên AVD, sau đó chuyển thời điểm giải phóng bộ phát sang `onPause`. Sinh viên còn cần nghe trên loa để đánh giá độ rõ và âm lượng. |
 | OpenAI Codex | Viết Canvas, camera, hit-test, trạng thái ViewModel, bố cục dọc/ngang và các test cử chỉ. | Đối chiếu ảnh hai hướng, đo tọa độ sau pan/pinch. Lượt đầu lệch khoảng 7,5 px ở một phép đo. Đã xử lý vị trí cuối khi nhấc ngón và đợi khung hình hiển thị trước khi lấy ảnh. Chạy lại toàn bộ test đạt. Phép đo render hiện dùng vùng chi tiết cố định. |
 | OpenAI Codex và Figwright | Thiết kế bìa đĩa, đồng bộ màu và font trong Views/XML và Canvas. | Build và cài lại trên Medium Phone API 37, kiểm giao diện dọc/ngang, chú thích, điểm đóng và nút nghe. 12 unit test và 3 test thiết bị đạt. Đã sửa kiểm thử màu để lấy mực của ký hiệu từ tài nguyên được vẽ. |
+| OpenAI Codex và Figwright | Thiết kế Radio Atelier, tạo vector radio và phím, đồng bộ XML/Canvas, đóng gói Xanh Mono và tổng hợp SFX. | Rà tiếng Việt và đích tương tác trên 34 màn prototype. Kiểm hai hướng ở cỡ chữ 130%, phát/dừng và điều kiện phát tiếng nấc trên AVD. Test pinch chờ khung hình hiển thị và giữ dung sai 2 px. Bốn mẫu triển lãm còn lại thuộc P4. |

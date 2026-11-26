@@ -58,7 +58,7 @@ internal class ExhibitionDrawing(context: Context) {
         textSize = 17f
     }
     private val code = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = ExhibitionType.label(context)
+        typeface = ExhibitionType.caption(context)
         textSize = 11f
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
@@ -88,7 +88,7 @@ internal class ExhibitionDrawing(context: Context) {
         canvas.drawRect(0f, 0f, width, height, fill)
         title.textSize = (12f * density / scale).coerceIn(17f, 22f)
         code.textSize = (9f * density / scale).coerceIn(11f, 14f)
-        code.color = selected
+        code.color = floor
         for (i in zones.indices) {
             val zone = zones[i]
             val box = zone.bounds
@@ -97,13 +97,15 @@ internal class ExhibitionDrawing(context: Context) {
             val right = left + box.width
             val bottom = top + box.height
             fill.color = floor
-            canvas.drawRect(left, top, right, bottom, fill)
+            canvas.drawRoundRect(left, top, right, bottom, 11f, 11f, fill)
             fill.color = header
-            canvas.drawRect(left, top, right, top + 30, fill)
+            canvas.drawRoundRect(left + 4, top + 3, right - 4, top + 30, 12f, 12f, fill)
+            fill.color = selected
+            canvas.drawRoundRect(left + 6, top + 5, left + 42, top + 28, 11f, 11f, fill)
             stroke(walls, 1f)
-            canvas.drawRect(left, top, right, bottom, line)
-            canvas.drawText(zone.id, left + 23.5f, top + 19f, code)
-            canvas.drawText(zone.name, left + 48, top + 21, title)
+            canvas.drawRoundRect(left, top, right, bottom, 11f, 11f, line)
+            canvas.drawText(zone.id, left + 23.5f, top + 21f, code)
+            canvas.drawText(zone.name, left + 48, top + 23, title)
         }
         stroke(rust, 2f)
         canvas.drawPath(route, line)

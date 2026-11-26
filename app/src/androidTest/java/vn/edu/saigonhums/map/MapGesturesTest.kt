@@ -19,8 +19,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlin.math.roundToInt
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,10 +112,7 @@ class MapGesturesTest {
     }
 
     /** Measure an ordinary station's solid central dot, separately from the surrounding ring. */
-    private fun assertDot(position: PointF) {
-        val presented = CountDownLatch(1)
-        map.postOnAnimation { map.postOnAnimation { presented.countDown() } }
-        assertTrue(presented.await(3, TimeUnit.SECONDS))
+    private fun measuredDot(position: PointF): PointF? {
         val bitmap = instrument.uiAutomation.takeScreenshot()
         val radius = (camera.pose.scale * 4.5f).roundToInt()
         var count = 0
@@ -137,10 +132,24 @@ class MapGesturesTest {
         } finally {
             bitmap.recycle()
         }
-        assertTrue("Missing station dot at $position", count > 0)
-        Log.i("MapGestureTest", "dot expected=$position measured=(${sumX/count},${sumY/count})")
-        assertEquals(position.x.toDouble(), sumX / count, 2.0)
-        assertEquals(position.y.toDouble(), sumY / count, 2.0)
+        return if (count == 0) null else PointF((sumX / count).toFloat(), (sumY / count).toFloat())
+    }
+
+    private fun assertDot(position: PointF) {
+        // Input injection completes before the compositor necessarily presents the final MOVE.
+        instrument.waitForIdleSync()
+        val deadline = SystemClock.uptimeMillis() + 2000
+        var measured: PointF?
+        do {
+            measured = measuredDot(position)
+            if (measured != null && kotlin.math.abs(measured.x - position.x) <= 2f &&
+                kotlin.math.abs(measured.y - position.y) <= 2f) {
+                Log.i("MapGestureTest", "dot expected=$position measured=$measured")
+                return
+            }
+            SystemClock.sleep(32)
+        } while (SystemClock.uptimeMillis() < deadline)
+        fail("Expected a station dot within 2 px of $position, measured $measured")
     }
 
     private fun detail(activity: ActivityScenario<MainActivity>, id: String, count: Int) {
