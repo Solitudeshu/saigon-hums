@@ -68,13 +68,21 @@ Các test dữ liệu kiểm số lượng, thứ tự, ID duy nhất, lưới, 
 
 Trên AVD Medium Phone API 37 (Android 17), test cử chỉ đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
 
-Khi sheet mở và hành trình có hai điểm, AVD 1080 × 2400 dùng GPU Intel Iris Xe ghi 516 khung trong 20,7 giây pan/pinch. Thời gian khung hình p50 là 18,05 ms, p95 là 19,47 ms, tối đa 35,94 ms. Khi ngừng thao tác, không có lượt vẽ thêm trong 1,2 giây.
+Với 160 điểm và hành trình hai điểm, đã đo thời gian khung hình khi pan/pinch khoảng 21 giây trên Medium Phone API 37, 1080 × 2400 px. p95 là thời gian mà 95% số khung hình hoàn thành trong đó hoặc sớm hơn.
+
+| Trạng thái bản đồ | Số khung | p50 | p95 | Lâu nhất |
+|---|---:|---:|---:|---:|
+| Sheet thu | 515 | 19,15 ms | 21,26 ms | 39,16 ms |
+| Sheet mở | 516 | 18,89 ms | 21,14 ms | 53,07 ms |
+| Sheet mở, lọc trạm nghe khu K03 | 518 | 18,93 ms | 20,88 ms | 42,56 ms |
+
+Cả ba lượt đều ghi nhận 0 lần vẽ thêm trong 1,2 giây đứng yên.
 
 Với K01-T01 → K02-T01 → K04-T01, xóa điểm giữa làm đường nối chuyển thẳng từ điểm đầu đến điểm cuối. Sheet giữ đúng điểm đang xem dù vừa định vị điểm giữa hay đang xem điểm cuối. Đã cuộn qua đủ 18 trạm rồi xóa dòng cuối còn 17. Trong hành trình ba điểm, hai lần chạm nhanh nút Xóa của dòng cuối chỉ bỏ một điểm. Xoay dọc–ngang–dọc giữ thứ tự, tiêu điểm và mức mở của sheet.
 
-Bản P4 đạt **18/18 unit test và 7/7 test Android** trên Medium Phone API 37. Lint ghi 0 lỗi và 9 cảnh báo. Sáu mẫu trên bản cài phát được trong chế độ máy bay và khớp từng byte với kết quả chạy lại script. Việc đánh giá âm sắc và âm lượng trên loa điện thoại còn chờ người nghe.
+Bản debug 0.1 (1) đạt **18/18 unit test và 10/10 test Android** trên Medium Phone API 37. Lint ghi 0 lỗi và 9 cảnh báo. Ở cỡ chữ 130%, tên “Cà phê phin” và câu mô tả hiển thị đủ dấu ở hai hướng. Khi mở sheet, vùng bản đồ nhận chạm rộng × cao 1016 × 582 px ở dọc và 1517 × 828 px ở ngang. Ở ngang có thể cuộn phiếu để tới nút nghe và các dòng hành trình. Sáu mẫu trên bản cài phát được trong chế độ máy bay và khớp từng byte với kết quả chạy lại script. Âm sắc và âm lượng trên loa điện thoại còn chờ người nghe đánh giá.
 
-Trong lượt demo ngoại tuyến, sau khi định vị trạm mưa, xóa chuông và đăng ký chỗ cuối, hành trình còn **K04-T01 → K06-H01**. Hai lần chạm đăng ký trong 93 ms chỉ lấy một chỗ. Bấm Toàn cảnh rồi xoay dọc–ngang–dọc vẫn giữ bộ lọc, tiêu điểm và vé HALL-02. Phiếu hiện **Đã đăng ký**, còn 0 chỗ.
+Trong lượt demo ngoại tuyến, sau khi định vị trạm mưa, xóa chuông và đăng ký chỗ cuối, hành trình còn **K04-T01 → K06-H01**. Hai lần chạm đăng ký trong 78 ms chỉ lấy một chỗ. Bấm Toàn cảnh rồi xoay dọc–ngang–dọc vẫn giữ bộ lọc, tiêu điểm và vé HALL-02. Phiếu hiện **Đã đăng ký**, còn 0 chỗ.
 
 ## Nhật ký sử dụng AI
 
@@ -88,3 +96,4 @@ Trong lượt demo ngoại tuyến, sau khi định vị trạm mưa, xóa chuô
 | OpenAI Codex và Figwright | Đối chiếu hai nhánh xóa điểm giữa với thiết kế Radio Atelier. Mở rộng `MapViewModel`, viết `ItinerarySheet`, danh sách và thao tác định vị trong `MapCamera`. | Khi đã cuộn danh sách ở màn ngang, chạm bản đồ từng để tiêu đề điểm mới nằm ngoài vùng nhìn. Đã đưa danh sách về đầu và thêm test thiết bị `mapTapRevealsDetailsAfterScrollingTheItinerary`. Bản P3 đạt 15 unit test và 4 test thiết bị. |
 | OpenAI Codex và Figwright | Chọn Bricolage Grotesque và Alegreya cho Radio Atelier, đồng bộ chữ trên phím, Canvas và phiếu hành trình. | Đối chiếu dấu tiếng Việt trong font, ảnh bản cài dọc/ngang ở cỡ chữ 100% và 130%. Nới cột chi tiết khi màn ngang đủ rộng để dòng tên triển lãm vừa khung. 15 unit test và 4 test thiết bị đạt. |
 | OpenAI Codex và Figwright | Đối chiếu các màn lọc, định vị, nghe và đặt chỗ. Triển khai bộ lọc chung cho Canvas/sheet, đăng ký theo mã suất và bốn WAV còn lại. | Đo điểm ngoài lọc trên ảnh và thử chạm, đối chiếu số chỗ khi chạm lặp, kiểm trạng thái sau Reset và xoay. Dùng chế độ máy bay, log MediaPlayer và kiểm thử lỗi khởi tạo để xác nhận vòng đời phát. |
+| OpenAI Codex | Sửa `MapCanvasView.onSizeChanged` để Toàn cảnh theo đúng kích thước map khi sheet đang mở. Thêm test hồi quy và đo ba trạng thái trong `MapGesturesTest`. | Tái hiện lỗi ở zoom 2,4×. Sau sửa, đo tâm K01-T02 ở vị trí vừa khung và chạm trúng ID trên bản cài. Sinh viên còn cần tự giải thích phép đổi tọa độ và vùng chạm, hoạt ảnh Reset khi sheet đổi chiều cao, cùng luồng trạng thái từ ViewModel tới Canvas và sheet. |

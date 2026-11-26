@@ -255,6 +255,24 @@ class MapGesturesTest {
         detail(activity, "K06-H01", 1)
     }
 
+    @Test fun resetWhileSheetOpensFitsTheFinalViewport() = withMap { activity ->
+        pinch(2.4f)
+        activity.onActivity {
+            it.findViewById<View>(R.id.sheet_handle).performClick()
+            it.findViewById<Button>(R.id.reset_view).performClick()
+        }
+        SystemClock.sleep(650)
+        activity.onActivity {
+            val origin = IntArray(2)
+            map.getLocationOnScreen(origin)
+            screen.set(origin[0], origin[1], origin[0] + map.width, origin[1] + map.height)
+            camera.resize(map.width, map.height)
+        }
+        assertDot(marker(76f, 62f))
+        tap(76f, 62f)
+        detail(activity, "K01-T02", 1)
+    }
+
     @Test fun limitedPanAndZoomDoNotChangeSelection() = withMap { activity ->
         tap(112f, 62f)
         pinch(2f)
@@ -295,12 +313,21 @@ class MapGesturesTest {
         }
     }
 
-    @Test fun renderDuringGesturesAndAtRest() = withMap(expanded = true) { activity ->
+    @Test fun renderDuringGesturesAndAtRest() = measureGestures(expanded = true, filtered = false)
+
+    @Test fun renderOverviewDuringGestures() = measureGestures(expanded = false, filtered = false)
+
+    @Test fun renderFilteredItineraryDuringGestures() = measureGestures(expanded = true, filtered = true)
+
+    private fun measureGestures(expanded: Boolean, filtered: Boolean) = withMap(expanded) { activity ->
         tap(112f, 62f)
         tap(184f, 313f)
         pinch(2f)
         activity.onActivity {
-            assertEquals(3, it.findViewById<ListView>(R.id.itinerary_list).count)
+            assertEquals(if (expanded) 3 else 1, it.findViewById<ListView>(R.id.itinerary_list).count)
+            if (filtered) {
+                ViewModelProvider(it)[MapViewModel::class.java].setFilter(MapFilter("K03", PointType.STATION))
+            }
         }
         val frameMs = mutableListOf<Double>()
         var draws = 0
@@ -332,7 +359,7 @@ class MapGesturesTest {
             it.findViewById<MapCanvasView>(R.id.map_canvas).viewTreeObserver.removeOnDrawListener(counter)
             val times = frameMs.sorted()
             assertTrue(times.isNotEmpty())
-            Log.i("MapGestureTest", "render ${elapsed}ms cycles=$cycles frames=${times.size} " +
+            Log.i("MapGestureTest", "expanded=$expanded filtered=$filtered render ${elapsed}ms cycles=$cycles frames=${times.size} " +
                 "p50=${times[times.size/2]}ms p95=${times[(times.size-1)*95/100]}ms " +
                 "max=${times.last()}ms idleDraws=${draws-before}/1200ms")
             assertEquals(before, draws)

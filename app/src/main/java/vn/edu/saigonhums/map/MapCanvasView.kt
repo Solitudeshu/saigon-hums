@@ -41,8 +41,10 @@ class MapCanvasView(context: Context, attrs: AttributeSet? = null) : View(contex
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        reset?.cancel()
-        camera.resize(w, h, preserveView = oldw == w && oldh > 0)
+        val sheetResized = oldw == w && oldh > 0
+        // While the sheet moves, Reset keeps interpolating toward the latest fit.
+        if (!sheetResized) reset?.cancel()
+        camera.resize(w, h, preserveView = sheetResized && camera.pose != camera.fit)
     }
 
     override fun onDraw(canvas: Canvas) {
