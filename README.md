@@ -4,7 +4,9 @@
 
 ## Chạy ứng dụng
 
-Mở thư mục chứa `settings.gradle.kts` bằng Android Studio. Chọn Gradle JDK là JetBrains Runtime 25.0.3 và cài Android SDK Platform 37.0 cùng Build Tools 36.0.0. Khi chạy từ terminal, đặt `JAVA_HOME` trỏ đến cùng JDK và cấu hình SDK bằng Android Studio hoặc `ANDROID_HOME`.
+Trong **Android Studio**, chọn **Open** và mở thư mục **saigon-hums** có tệp `settings.gradle.kts`. Chọn Gradle JDK **JetBrains Runtime 25.0.3**. Trong SDK Manager, cài Android SDK Platform 37.0 và Build Tools 36.0.0. Chọn **Medium Phone API 37** trong danh sách thiết bị (có thể tạo trong **Device Manager**), chọn cấu hình **app**, rồi nhấn **▶ Run**. Màn hình đầu có khu **Chợ sớm** ở góc trên bên trái.
+
+Để chạy bằng terminal, đặt `JAVA_HOME` trỏ đến cùng JDK và cấu hình SDK bằng Android Studio hoặc `ANDROID_HOME`.
 
 ```powershell
 .\gradlew.bat assembleDebug
@@ -15,7 +17,13 @@ Mở thư mục chứa `settings.gradle.kts` bằng Android Studio. Chọn Gradl
 
 Trên macOS/Linux, dùng `./gradlew`. Chọn **Saigon Hums** trong launcher của thiết bị Android API 24 trở lên.
 
-Kéo bằng một ngón để di chuyển, mở hai ngón để phóng to và đọc mã trạm. Nút **Chú thích** giải thích ký hiệu và trạng thái. Nút **Toàn cảnh** đưa sơ đồ về mức vừa khung. Chạy `.\gradlew.bat connectedDebugAndroidTest` với AVD đang mở để thử pan, pinch, chạm sát biên, reset và đo thời gian khung hình. Kéo tay nắm dưới bản đồ lên hoặc chạm vào tóm tắt hành trình để mở danh sách. Chạm tên một dòng để định vị trên bản đồ. Nút **Xóa** bên cạnh bỏ riêng điểm đó. Kéo tay nắm xuống để thu lại.
+## Thử một lượt trong 75 giây
+
+1. **Nghe tiếng chuông.** Trong khu **Chợ sớm**, chạm biểu tượng loa đầu tiên ở hàng trên cùng. Thanh **Hành trình · 1 điểm** hiện tên **Chuông xe đầu hẻm**. Chạm thanh đó để mở phiếu, rồi nhấn **Nghe thử**. Khi nghe thấy chuông, nhấn **Dừng**.
+2. **Xem gần một trạm.** Mở hai ngón để phóng to và kéo bằng một ngón để di chuyển. Trên AVD Windows, giữ **Ctrl** và kéo chuột để mô phỏng hai ngón. Biểu tượng **bốn góc** đưa bản đồ về toàn cảnh. Biểu tượng **quyển sách** bên cạnh mở bảng chú thích.
+3. **Sửa hành trình.** Chạm loa ở khu **Mưa chiều**. Danh sách có hai dòng và bản đồ nối hai trạm. Nhấn **Xóa** cạnh chuông xe để giữ riêng trạm mưa. Chạm **tên** một dòng để đưa bản đồ tới trạm đó.
+4. **Thử bộ lọc.** Trên thanh công cụ, chọn **Khu vực → K01 · Chợ sớm** và **Loại điểm → Hội trường**. Bản đồ báo **Không có điểm phù hợp**. Chạm dòng **Mưa trên mái tôn** trong hành trình, rồi chọn **Xóa lọc và định vị**. Bạn cũng có thể chạm **×** để xóa cả hai điều kiện.
+5. **Đặt chỗ và xoay máy.** Về toàn cảnh. Ở **Sau nửa đêm**, chạm ô hội trường có ba vạch, cuối khu bên phải. Nhấn **Đăng ký** cho suất **HALL-02**. Phiếu chuyển từ **Còn 1 chỗ** sang **Đã đăng ký · Còn 0 chỗ**. Xoay ngang bằng nút xoay trên AVD để thấy sáu khu thành hai hàng và cuộn hành trình bên phải.
 
 ## Công nghệ
 
@@ -23,7 +31,7 @@ Kéo bằng một ngón để di chuyển, mở hai ngón để phóng to và đ
 
 ## Danh mục triển lãm
 
-`data/Exhibition.kt` tạo sáu khu theo thứ tự từ Chợ sớm đến Sau nửa đêm trên mặt bằng hai cột, ba hàng. Mỗi khu có 24 trạm xếp thành 6 cột × 4 hàng và hai gian hàng. Hai phòng workshop thuộc K02, K05. Hai hội trường thuộc K03, K06. Tổng cộng có **160 điểm**. Định danh, tâm và kích thước hình học, trạng thái mở/đóng, mô tả và suất tham dự thuộc danh mục Kotlin độc lập với Activity.
+`data/Exhibition.kt` tạo sáu khu theo thứ tự từ Chợ sớm đến Sau nửa đêm. Màn dọc xếp **2 cột × 3 hàng**, màn ngang xếp **3 cột × 2 hàng**. Mỗi khu có 24 trạm xếp thành 6 cột × 4 hàng và hai gian hàng. Hai phòng workshop thuộc K02, K05. Hai hội trường thuộc K03, K06. Tổng cộng có **160 điểm**. Khi xoay, vị trí của cả khu thay đổi. Mỗi điểm giữ ID, kích thước và vị trí tương đối trong khu. Phép vẽ, nhận chạm, định vị và đường hành trình cùng dùng mặt bằng đang hiển thị.
 
 Trạm K01-T24 đóng để thay tai nghe. K01-T02 mở và chỉ có mô tả. Bốn suất WS-01, HALL-01, WS-02 và HALL-02 lần lượt còn 9, 0, 10 và 1 chỗ lúc bắt đầu phiên. Phiếu chi tiết hiển thị giờ, sức chứa và số chỗ còn. **Đăng ký** giữ một chỗ cho người dùng trong phiên, kể cả sau khi xóa phòng khỏi hành trình.
 
@@ -41,9 +49,9 @@ Trên từng trục, `screen = world × scale + offset`. Hit-test đổi tọa �
 
 ## Thiết kế và kiểu chữ
 
-Radio Atelier lấy nét cong của chiếc radio Ekco AD-65 cho biểu tượng đầu trang, kim trên thang tần số và cặp phím men. Tên khu nằm trên bảng men, phần chi tiết như một tấm vé có đường chấm quanh mép. Giấy ngà hồng làm nền cho mực đỏ rượu và đường hành trình đỏ son. [Radio AD-65 tại Cooper Hewitt](https://www.cooperhewitt.org/2019/04/17/radio-in-the-round/)
+Sound Atlas lấy ý tưởng từ bản đồ giấy gấp. Sáu hình nét mảnh ở đầu mỗi khu lần lượt gợi mái chợ, tách cà phê, nắng, mưa, đèn và trăng. Nền giấy ngà và mực xanh đậm giữ các trạm dễ phân biệt. Dấu tích đỏ gạch cùng nét nối cho biết khách đã chọn những điểm nào. Cách đánh dấu trạm tham khảo sơ đồ giao thông New York, còn cách bắt đầu khám phá âm thanh từ địa điểm tham khảo London Sound Survey. [Sơ đồ New York tại MoMA](https://www.moma.org/collection/works/89300) · [London Sound Survey](https://www.soundsurvey.org.uk/index_php/survey/grid)
 
-**Chú thích**, **Toàn cảnh** và **Xóa** dùng Bricolage Grotesque Medium ở 13sp, vùng chạm cao tối thiểu 48dp. Cùng mặt chữ này ở 12sp ghi mã trạm, ở 14sp ghi số điểm hành trình. Tên trạm dùng Alegreya SemiBold ở 23sp trong phần chi tiết và 17sp trong danh sách. Câu mô tả âm thanh dùng Alegreya Italic 17sp, như lời ghi chú trên bìa đĩa. Spectral SemiBold dành cho tên triển lãm và biển tên khu. APK đóng gói bốn tệp font tĩnh, đủ dấu tiếng Việt và ba giấy phép SIL Open Font License trong `assets/fonts/`. [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) · [Alegreya](https://github.com/huertatipografica/Alegreya) · [Spectral](https://productiontype.com/font/spectral)
+Các nhãn lọc và **Xóa** dùng Bricolage Grotesque Medium ở 13sp. Quyển sách và bốn góc là hai nút biểu tượng có tên trợ năng tiếng Việt và vùng chạm 48 × 48dp. Cùng mặt chữ này ở 12sp ghi mã trạm, ở 14sp ghi số điểm hành trình. Tên trạm dùng Alegreya SemiBold ở 23sp trong phần chi tiết và 17sp trong danh sách. Câu mô tả âm thanh dùng Alegreya Italic 17sp. Spectral SemiBold dành cho tên triển lãm và biển tên khu. APK đóng gói bốn tệp font tĩnh, đủ dấu tiếng Việt và ba giấy phép SIL Open Font License trong `assets/fonts/`. [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) · [Alegreya](https://github.com/huertatipografica/Alegreya) · [Spectral](https://productiontype.com/font/spectral)
 
 ## Nguồn âm thanh
 
@@ -66,7 +74,7 @@ Tiếng nấc `dial_click.wav` dài 64 ms mô phỏng hai va chạm sát nhau. �
 
 Các test dữ liệu kiểm số lượng, thứ tự, ID duy nhất, lưới, trạng thái gốc, bốn suất và ánh xạ sáu mẫu. Test trạng thái kiểm phép lọc AND, chống đăng ký lặp, phòng đóng và việc giữ đăng ký sau khi bỏ phòng khỏi hành trình.
 
-Từ checkout sạch của `b8feec6`, Gradle Wrapper đã build và cài bản debug 0.1 (1) trên Medium Phone, Android 17/API 37. Với các phụ thuộc đã có trong cache, `assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest --offline --no-build-cache` đạt 18/18 unit test, 10/10 test Android. Lint ghi 0 lỗi, 3 cảnh báo gồm một gợi ý định dạng số nhiều và hai gợi ý dùng hàm mở rộng KTX cho Canvas.
+Từ checkout sạch `232e87b`, Gradle Wrapper đã build và cài Sound Atlas 0.1 (1) trên Medium Phone, Android 17/API 37. Với các phụ thuộc đã có trong cache, `assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest --offline --no-build-cache` đạt **19/19 unit test, 10/10 test Android**. Lint ghi **0 lỗi, 7 cảnh báo**. Activity khởi chạy nguội mất 2,864 giây. Bài test bố cục kiểm cùng 160 ID và vị trí tương đối của từng điểm trong cả hai hướng.
 
 Trên AVD Medium Phone API 37 (Android 17), test cử chỉ đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
 
@@ -74,21 +82,19 @@ Với 160 điểm và hành trình hai điểm, đã đo thời gian khung hình
 
 | Trạng thái bản đồ | Số khung | p50 | p95 | Lâu nhất |
 |---|---:|---:|---:|---:|
-| Sheet thu | 515 | 19,15 ms | 21,26 ms | 39,16 ms |
-| Sheet mở | 516 | 18,89 ms | 21,14 ms | 53,07 ms |
-| Sheet mở, lọc trạm nghe khu K03 | 518 | 18,93 ms | 20,88 ms | 42,56 ms |
+| Sheet thu | 513 | 19,15 ms | 23,13 ms | 69,49 ms |
+| Sheet mở | 517 | 19,01 ms | 22,72 ms | 57,26 ms |
+| Sheet mở, lọc trạm nghe khu K03 | 519 | 18,94 ms | 21,33 ms | 38,97 ms |
 
 Cả ba lượt đều ghi nhận 0 lần vẽ thêm trong 1,2 giây đứng yên.
 
-Với K01-T01 → K02-T01 → K04-T01, xóa điểm giữa làm đường nối chuyển thẳng từ điểm đầu đến điểm cuối. Sheet giữ đúng điểm đang xem dù vừa định vị điểm giữa hay đang xem điểm cuối. Đã cuộn qua đủ 18 trạm rồi xóa dòng cuối còn 17. Trong hành trình ba điểm, hai lần chạm nhanh nút Xóa của dòng cuối chỉ bỏ một điểm. Xoay dọc–ngang–dọc giữ thứ tự, tiêu điểm và mức mở của sheet.
+Ở cỡ chữ 130%, màn dọc vẫn hiện đủ tên hội trường, mô tả, vé và hai dòng hành trình. Trên màn ngang, phiếu cuộn bên phải để đọc tiếp phần suất và danh sách. Trong lượt quay ở chế độ máy bay, hai lần chạm đăng ký HALL-02 chỉ lấy một chỗ. Xoay sang ngang vẫn thấy K04-T01 → K06-H01, vé đã đăng ký và 0 chỗ còn lại.
 
-Ở cỡ chữ 130%, tên “Cà phê phin” và câu mô tả hiển thị đủ dấu ở hai hướng. Khi mở sheet, vùng bản đồ nhận chạm rộng × cao 1016 × 582 px ở dọc và 1517 × 828 px ở ngang. Ở ngang có thể cuộn phiếu để tới nút nghe và các dòng hành trình. Sáu mẫu trên bản cài phát được trong chế độ máy bay và khớp từng byte với kết quả chạy lại script. Âm sắc và âm lượng trên loa điện thoại còn chờ người nghe đánh giá.
-
-Trong ca đăng ký ngoại tuyến, hai lần chạm trong 78 ms chỉ lấy một chỗ HALL-02. Bấm Toàn cảnh rồi xoay dọc–ngang–dọc vẫn giữ bộ lọc, tiêu điểm và vé. Phiếu hiện **Đã đăng ký**, còn 0 chỗ.
+Trên bản Radio Atelier trước đó (`b8feec6`), đã thử hai nhánh xóa điểm giữa, cuộn danh sách 18 trạm và phát sáu mẫu trong chế độ máy bay. Sound Atlas dùng lại sáu WAV đó. Âm sắc và âm lượng trên loa điện thoại còn chờ người nghe đánh giá.
 
 ## Video minh họa
 
-Bản demo dài khoảng **2 phút 26 giây**, quay từ bản debug `b8feec6` trên Android 17 ở chế độ máy bay. Từ **00:15**, có thể xem hai lần chạm ngay trong và ngoài mép K03-T11 sau khi zoom và kéo bản đồ. Từ **00:55**, bộ lọc K01 kết hợp Hội trường cho kết quả rỗng. Từ **01:35**, ứng dụng phát tiếng mưa, dừng mẫu rồi đăng ký chỗ cuối của HALL-02. Từ **01:54**, màn hình ngang giữ hành trình K04-T01 → K06-H01 và vé đã đăng ký. Bản quay hiện được lưu cục bộ.
+Bản hướng dẫn **Sound Atlas** dài **1 phút 14 giây**, quay trực tiếp trên Android 17 ở chế độ máy bay và đã phát lại đến hết. Từ **00:08** chọn loa Chợ sớm, **00:13** phát chuông, **00:18** phóng to rồi về toàn cảnh, **00:25** sửa hành trình, **00:31** lọc và định vị, **00:48** đặt chỗ, **00:57** xem hành trình ngang. Video hiện được lưu cục bộ.
 
 ## Nhật ký sử dụng AI
 
@@ -104,3 +110,4 @@ Bản demo dài khoảng **2 phút 26 giây**, quay từ bản debug `b8feec6` t
 | OpenAI Codex và Figwright | Đối chiếu các màn lọc, định vị, nghe và đặt chỗ. Triển khai bộ lọc chung cho Canvas/sheet, đăng ký theo mã suất và bốn WAV còn lại. | Đo điểm ngoài lọc trên ảnh và thử chạm, đối chiếu số chỗ khi chạm lặp, kiểm trạng thái sau Reset và xoay. Dùng chế độ máy bay, log MediaPlayer và kiểm thử lỗi khởi tạo để xác nhận vòng đời phát. |
 | OpenAI Codex | Sửa `MapCanvasView.onSizeChanged` để Toàn cảnh theo đúng kích thước map khi sheet đang mở. Thêm test hồi quy và đo ba trạng thái trong `MapGesturesTest`. | Tái hiện lỗi ở zoom 2,4×. Sau sửa, đo tâm K01-T02 ở vị trí vừa khung và chạm trúng ID trên bản cài. Sinh viên còn cần tự giải thích phép đổi tọa độ và vùng chạm, hoạt ảnh Reset khi sheet đổi chiều cao, cùng luồng trạng thái từ ViewModel tới Canvas và sheet. |
 | OpenAI Codex | Dựng lại ứng dụng từ Git, quay demo và đối chiếu README với `MapCamera`, `MapViewModel` và bản cài. | Kiểm hash APK trước khi quay. Tọa độ tay nắm thay đổi khi thu phiếu ngang nên công cụ quay phải đọc lại vị trí trước khi mở. Cuối lượt đã kiểm hai mã điểm, vé và trạng thái âm thanh trên AVD, rồi đối chiếu hình và tiếng trong MP4. |
+| OpenAI Codex và Figwright | Thiết kế Sound Atlas, vẽ sáu ký hiệu khu, gom công cụ bản đồ vào một hàng, đổi cách xếp khu khi xoay và viết lại hướng dẫn cho khách. | Việc đưa nút xóa lọc xuống hàng mới từng làm lệch khung camera khi Reset. Đã giữ nút trong thanh công cụ và chạy lại 19 unit test cùng 10 test thiết bị. Đối chiếu APK với năm frame xuất, kiểm 29 liên kết prototype và phát lại toàn bộ video. |
