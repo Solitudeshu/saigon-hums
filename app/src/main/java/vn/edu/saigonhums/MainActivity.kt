@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.ListView
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModelProvider
@@ -30,6 +31,11 @@ class MainActivity : ComponentActivity() {
     private var focused: Exhibit? = null
     private lateinit var map: MapCanvasView
     private lateinit var listen: Button
+    private lateinit var clock: TextView
+    private lateinit var playhead: SeekBar
+    private var draggingPlayhead = false
+    private val tick = Runnable { updatePlayhead() }
+    private var legendOpen = false
     private lateinit var filters: MapFilterControls
     private lateinit var tickets: SessionTickets
 
@@ -66,6 +72,23 @@ class MainActivity : ComponentActivity() {
         }
         map = findViewById(R.id.map_canvas)
         listen = details.findViewById(R.id.listen)
+        clock = details.findViewById(R.id.clock)
+        clock.typeface = caption
+        playhead = details.findViewById(R.id.playhead)
+        playhead.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(bar: SeekBar) { draggingPlayhead = true }
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    showTime(value)
+                    if (!draggingPlayhead) player.seekTo(value * 1000)
+                }
+            }
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                draggingPlayhead = false
+                player.seekTo(bar.progress * 1000)
+            }
+        })
+        legendOpen = savedInstanceState?.getBoolean("legendOpen") ?: false
         listen.isSoundEffectsEnabled = false
         listen.setOnClickListener { focused?.sound?.let(player::toggle) }
         val model = ViewModelProvider(this)[MapViewModel::class.java]
@@ -89,8 +112,11 @@ class MainActivity : ComponentActivity() {
             }
         }, remove = model::remove)
         list.adapter = rows
-        sheet.onExpansionRequest = model::setExpanded
+        sheet.onExpansionRequest = { expanded ->
+            if (legendOpen) showLegend(false) else model.setExpanded(expanded)
+        }
         map.onPointTap = { point ->
+            if (legendOpen) showLegend(false)
             model.tap(point)
             list.setSelectionFromTop(0, 0)
         }
@@ -101,7 +127,6 @@ class MainActivity : ComponentActivity() {
             if (player.playing == null) dial.click()
             map.resetView()
         }
-        val legend = findViewById<View>(R.id.legend)
         val toggle = findViewById<Button>(R.id.legend_toggle)
         toggle.isSoundEffectsEnabled = false
         if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -110,11 +135,30 @@ class MainActivity : ComponentActivity() {
         }
         toggle.setOnClickListener {
             if (player.playing == null) dial.click()
-            val opening = legend.visibility != View.VISIBLE
-            legend.visibility = if (opening) View.VISIBLE else View.GONE
-            toggle.contentDescription = getString(if (opening) R.string.legend_close else R.string.legend_open)
-            if (android.os.Build.VERSION.SDK_INT >= 26) toggle.tooltipText = toggle.contentDescription
+            showLegend(!legendOpen)
         }
+    }
+
+    private fun showLegend(open: Boolean) {
+        legendOpen = open
+        lastState?.let(::renderSheet)
+    }
+
+    private fun renderSheet(state: MapSelection) {
+        sheet.show(legendOpen || state.expanded)
+        findViewById<View>(R.id.legend).visibility = if (legendOpen) View.VISIBLE else View.GONE
+        list.visibility = if (legendOpen) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.summary).text = if (legendOpen) getString(R.string.legend_return)
+            else getString(R.string.itinerary_count, state.itinerary.size)
+        if (legendOpen) findViewById<View>(R.id.sheet_handle).contentDescription = getString(R.string.legend_close)
+        val toggle = findViewById<Button>(R.id.legend_toggle)
+        toggle.contentDescription = getString(if (legendOpen) R.string.legend_close else R.string.legend_open)
+        if (android.os.Build.VERSION.SDK_INT >= 26) toggle.tooltipText = toggle.contentDescription
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("legendOpen", legendOpen)
     }
 
     private fun render(state: MapSelection) {
@@ -124,9 +168,7 @@ class MainActivity : ComponentActivity() {
         }
         focused = point
         val previous = lastState
-        if (previous?.expanded != state.expanded) {
-            sheet.show(state.expanded)
-        }
+        if (previous?.expanded != state.expanded || previous.itinerary.size != state.itinerary.size) renderSheet(state)
         rows.submit(if (state.expanded) state.itinerary else emptyList(), state.filter)
         if (previous?.filter != state.filter) filters.show(state.filter)
         if (previous?.focusId != state.focusId || previous?.itinerary != state.itinerary ||
@@ -135,8 +177,6 @@ class MainActivity : ComponentActivity() {
             tickets.show(point, state)
         }
         lastState = state
-        val summary = findViewById<TextView>(R.id.summary)
-        summary.text = getString(R.string.itinerary_count, state.itinerary.size)
         val title = details.findViewById<TextView>(R.id.station_name)
         val meta = details.findViewById<TextView>(R.id.point_meta)
         meta.visibility = if (point == null) View.GONE else View.VISIBLE
@@ -164,7 +204,9 @@ class MainActivity : ComponentActivity() {
 
     private fun updateAudio() {
         val sound = focused?.sound
-        listen.visibility = if (sound in previewResources) View.VISIBLE else View.GONE
+        clock.removeCallbacks(tick)
+        details.findViewById<View>(R.id.transport).visibility = if (sound in previewResources) View.VISIBLE else View.GONE
+        playhead.visibility = if (sound != null && sound == player.playing) View.VISIBLE else View.GONE
         if (sound == null || sound !in previewResources) return
         listen.setText(when (sound) {
             player.playing -> R.string.stop
@@ -174,6 +216,22 @@ class MainActivity : ComponentActivity() {
         listen.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (sound == player.playing) R.drawable.dial_stop else R.drawable.dial_play, 0, 0, 0)
         listen.contentDescription = getString(R.string.audio_action, listen.text, sound.stationName)
+        playhead.max = sound.seconds
+        updatePlayhead()
+    }
+
+    private fun showTime(elapsed: Int) {
+        val total = focused?.sound?.seconds ?: return
+        fun stamp(s: Int) = "%d:%02d".format(java.util.Locale.ROOT, s / 60, s % 60)
+        clock.text = getString(R.string.audio_times, stamp(elapsed), stamp(total))
+    }
+
+    private fun updatePlayhead() {
+        if (!draggingPlayhead) {
+            playhead.progress = player.positionMs / 1000
+            showTime(playhead.progress)
+        }
+        if (player.playing != null) clock.postDelayed(tick, 500)
     }
 
     override fun onDestroy() {

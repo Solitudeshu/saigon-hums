@@ -3,6 +3,9 @@
     <string name="exhibition">Triển lãm âm thanh Sài Gòn</string>
     <string name="legend_open">Chú thích</string>
     <string name="legend_close">Ẩn chú thích</string>
+    <string name="legend_return">Chú thích  ·  Trở về hành trình ↵</string>
+    <string name="audio_times">%1$s / %2$s</string>
+    <string name="audio_position">Vị trí phát</string>
     <string name="reset_view">Toàn cảnh</string>
     <string name="map_description">Sơ đồ triển lãm, sáu khu và 160 điểm tham quan</string>
     <string name="zone_filter_label">Khu vực</string>

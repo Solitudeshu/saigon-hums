@@ -20,13 +20,13 @@ sealed interface Access {
     data class Closed(val reason: String) : Access
 }
 
-enum class Sound(val stationName: String, val description: String) {
-    BICYCLE_BELL("Chuông xe đầu hẻm", "Hai tiếng chuông xe đạp ngân từ đầu con hẻm dẫn vào chợ."),
-    COFFEE_DRIPS("Cà phê phin", "Từng giọt cà phê rơi qua phin trong quán vừa mở cửa."),
-    NOON_FAN("Quạt trưa", "Cánh quạt quay đều trong căn gác giữa buổi trưa."),
-    RAIN_ON_TIN("Mưa trên mái tôn", "Hạt mưa gõ dày rồi thưa trên mái hiên bằng tôn."),
-    RIVER_WATER("Nước vỗ bến sông", "Sóng vỗ từng đợt vào bậc đá khi bến sông lên đèn."),
-    NIGHT_CRICKETS("Dế đêm", "Tiếng dế râm ran giữa những khoảng lặng sau nửa đêm."),
+enum class Sound(val stationName: String, val description: String, val seconds: Int) {
+    BICYCLE_BELL("Chuông xe đầu hẻm", "Chuông xe vừa khuất đầu hẻm. Tiếng líp xe khác lại gần.", 84),
+    COFFEE_DRIPS("Cà phê phin", "Nước rót qua phin, giọt thưa dần. Chiếc thìa chạm thành tách.", 88),
+    NOON_FAN("Quạt trưa", "Gió quét ngang căn gác. Mỗi vòng trở lại có một tiếng cót két nhỏ.", 96),
+    RAIN_ON_TIN("Mưa trên mái tôn", "Mưa dồn trên mái hiên. Khi mưa ngớt, máng xối vẫn nhỏ giọt.", 108),
+    RIVER_WATER("Nước vỗ bến sông", "Máy đò xa dần. Sóng tới sau, vỗ từng bậc đá bên bến.", 100),
+    NIGHT_CRICKETS("Dế đêm", "Từ hai phía của bờ cỏ, tiếng dế gọi rồi đợi nhau đáp lại.", 112),
 }
 
 data class Session(

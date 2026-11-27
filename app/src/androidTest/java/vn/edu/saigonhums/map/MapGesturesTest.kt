@@ -38,6 +38,30 @@ class MapGesturesTest {
     private val camera = MapCamera(516f, 676f)
     private lateinit var map: MapCanvasView
 
+    @Test fun keyUsesSheetSpaceAndRestoresItsPriorExpansion() {
+        withMap { activity ->
+            for (expanded in listOf(false, true)) {
+                activity.onActivity {
+                    if (expanded) it.findViewById<View>(R.id.sheet_handle).performClick()
+                    it.findViewById<View>(R.id.legend_toggle).performClick()
+                }
+                SystemClock.sleep(350)
+                activity.recreate()
+                activity.onActivity {
+                    val canvas = Rect()
+                    val key = Rect()
+                    assertTrue(it.findViewById<View>(R.id.map_canvas).getGlobalVisibleRect(canvas))
+                    assertTrue(it.findViewById<View>(R.id.legend).getGlobalVisibleRect(key))
+                    assertFalse(Rect.intersects(canvas, key))
+                    it.findViewById<View>(R.id.sheet_handle).performClick()
+                    assertTrue(it.findViewById<View>(R.id.itinerary_list).isShown)
+                    assertEquals(it.getString(if (expanded) R.string.collapse_itinerary else R.string.expand_itinerary),
+                        it.findViewById<View>(R.id.sheet_handle).contentDescription)
+                }
+            }
+        }
+    }
+
     private fun withMap(expanded: Boolean = false, test: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { activity ->
             instrument.waitForIdleSync()

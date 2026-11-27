@@ -13,6 +13,13 @@
             android:layout_height="wrap_content" android:layout_marginTop="5dp"
             android:textColor="@color/wine" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
     </LinearLayout>
+    <ScrollView android:id="@+id/legend" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:visibility="gone">
+        <TextView android:id="@+id/legend_copy" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingBottom="12dp"
+            android:textColor="@color/ink" android:textSize="15sp"
+            android:lineSpacingExtra="4dp" android:text="@string/legend_text" />
+    </ScrollView>
     <ListView android:id="@+id/itinerary_list" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1"
         android:divider="@color/tint" android:dividerHeight="1dp"

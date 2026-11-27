@@ -24,6 +24,11 @@ class PreviewPlayer(
     var failed: Sound? = null
         private set
     private var player: MediaPlayer? = null
+    val positionMs get() = player?.currentPosition ?: 0
+
+    fun seekTo(positionMs: Int) {
+        player?.let { it.seekTo(positionMs.coerceIn(0, it.duration)) }
+    }
 
     fun toggle(sound: Sound) {
         val wasPlaying = playing == sound

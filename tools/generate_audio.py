@@ -1,143 +1,190 @@
-"""Synthesize six exhibition previews and the radio control sound as 24 kHz mono PCM WAV files."""
+"""Render original mono field-scene compositions using only the Python standard library."""
+from array import array
+import argparse
 import math
+from pathlib import Path
 import random
 import struct
 import wave
-from pathlib import Path
 
 RATE = 24_000
-SECONDS = 8
-FRAMES = RATE * SECONDS
-SEED = 40401
 RAW = Path(__file__).resolve().parents[1] / "app/src/main/res/raw"
+TAU = math.tau
 
 
-def bicycle_bell():
-    samples = [0.0] * FRAMES
-    modes = [(1450, 1.0, 0.68), (2184, 0.45, 0.46), (3220, 0.30, 0.29)]
-    for start, gain in [(0.45, 1.0), (3.05, 0.91)]:
-        offset = round(start * RATE)
-        for i in range(round(4.3 * RATE)):
-            t = i / RATE
-            ring = sum(level * math.sin(math.tau * hz * t) * math.exp(-t / decay)
-                       for hz, level, decay in modes)
-            samples[offset + i] += gain * min(t / 0.004, 1.0) * ring
-    return samples
+def mix(scene, start, clip, gain=1.0):
+    offset = round(start * RATE)
+    for i in range(min(len(clip), len(scene) - offset)):
+        scene[offset + i] += clip[i] * gain
 
 
-def rain_on_tin():
-    rng = random.Random(SEED)
-    samples = [0.0] * FRAMES
-    # Each impact excites two tin resonances over a diffuse patter.
-    start = 0.0
-    while start < SECONDS:
-        offset = int(start * RATE)
-        pitch = rng.uniform(550, 2400)
-        gain = rng.uniform(0.12, 0.8)
-        decay = rng.uniform(0.006, 0.023)
-        for i in range(min(int(5 * decay * RATE), FRAMES - offset)):
-            t = i / RATE
-            ping = math.sin(math.tau * pitch * t) + 0.44 * math.sin(math.tau * pitch * 1.58 * t)
-            samples[offset + i] += gain * ping * math.exp(-t / decay)
-        start += rng.expovariate(48 + 14 * math.sin(start * 1.9))
-    hiss = 0.0
-    for i in range(FRAMES):
-        hiss = 0.65 * hiss + 0.35 * rng.uniform(-1, 1)
-        samples[i] += 0.26 * hiss
-    return samples
-
-
-def coffee_drips():
-    rng = random.Random(20201)
-    samples = [0.0] * FRAMES
-    start = 0.35
-    while start < SECONDS:
-        offset = round(start * RATE)
-        pitch = rng.uniform(630, 910)
-        gain = rng.uniform(0.65, 1.0)
-        for i in range(min(round(0.25 * RATE), FRAMES - offset)):
-            t = i / RATE
-            # The bubble rises in pitch, followed by a short porcelain resonance.
-            bubble = math.sin(math.tau * pitch * (t + 3 * t * t)) * math.exp(-55 * t)
-            cup = 0.35 * math.sin(math.tau * 1820 * t) * math.exp(-24 * t)
-            samples[offset + i] += gain * min(t / 0.002, 1) * (bubble + cup)
-        start += rng.uniform(0.48, 0.91)
-    return samples
-
-
-def noon_fan():
-    rng = random.Random(30301)
-    samples = []
-    air = 0.0
-    for i in range(FRAMES):
+def strike(pitch, modes, seconds, glide=0):
+    """Damped resonances, with a short attack to soften the transient."""
+    clip = array("f")
+    for i in range(round(seconds * RATE)):
         t = i / RATE
-        air += 0.09 * (rng.uniform(-1, 1) - air)
-        blades = 0.7 + 0.3 * math.cos(math.tau * 18 * t)
-        motor = math.sin(math.tau * 105 * t) + 0.32 * math.sin(math.tau * 210 * t)
-        samples.append(blades * (0.21 * motor + air))
-    return samples
+        phase = TAU * pitch * (t + glide * t * t)
+        value = sum(a * math.sin(phase * ratio) * math.exp(-t / decay)
+                    for ratio, a, decay in modes)
+        clip.append(min(t / .003, 1) * value)
+    return clip
 
 
-def river_water():
-    rng = random.Random(50501)
-    samples = []
-    swell = foam = 0.0
-    for i in range(FRAMES):
+def air(seconds, rng, cutoff, envelope):
+    """Slowly moving noise floor. Interpolate the envelope between 20 ms blocks."""
+    scene = array("f")
+    value = 0.
+    for block in range(seconds * 50):
+        level = envelope(block / 50)
+        delta = (envelope((block + 1) / 50) - level) / (RATE // 50)
+        for _ in range(RATE // 50):
+            value += cutoff * (rng.uniform(-1, 1) - value)
+            scene.append(value * level)
+            level += delta
+    return scene
+
+
+def pass_by(t, center, width):
+    return math.exp(-((t - center) / width) ** 2)
+
+
+def bicycle(seconds, rng):
+    passes = (4, 20, 37, 58, 76)
+    def street(t):
+        return .20 + sum(.75 * pass_by(t, x, 3.5) for x in passes)
+    scene = air(seconds, rng, .14, street)
+    for n, center in enumerate(passes):
+        pitch = rng.uniform(1150, 1520)
+        for offset in ([-2.8, -2.34, 1.5] if n % 2 == 0 else [-.8, 1.1]):
+            bell = strike(pitch - 10 * offset, [(1, .72, .55), (1.51, .38, .43),
+                                               (2.27, .22, .25), (3.18, .07, .16)], 2.9)
+            mix(scene, center + offset, bell, .50 + .16 * rng.random())
+        # The pawls of a freewheel tick faster on approach, then slow as it passes.
+        click = strike(560, [(1, .3, .005), (2.8, .5, .002)], .025)
+        t = center - 3
+        while t < center + 4:
+            mix(scene, t, click, .36 * pass_by(t, center, 2))
+            t += .053 + .006 * (t - center + 3)
+    return scene
+
+
+def coffee(seconds, rng):
+    def pour(t):
+        return .13 + .98 * pass_by(t, 6, 3) + .86 * pass_by(t, 43, 4)
+    scene = air(seconds, rng, .23, pour)
+    drops = [strike(540 + 48*n, [(1, .7, .021), (2.5, .20, .048)], .24, 3)
+             for n in range(9)]
+    t = .4
+    while t < seconds:
+        mix(scene, t, rng.choice(drops), rng.uniform(.38, .85))
+        t += rng.uniform(.43, .80) / (.62 + .5 * math.cos(TAU*(t-7)/39))
+    cup = strike(1370, [(1, .60, .18), (1.79, .32, .09), (2.62, .14, .08)], .95)
+    for t in (2, 13, 13.21, 40, 52, 53.3, 79, 79.4):
+        mix(scene, t, cup, rng.uniform(.28, .61))
+    return scene
+
+
+def fan(seconds, rng):
+    def turn(t):
+        return .55 + .27 * math.cos(TAU * t / 8.4) + .1 * math.cos(TAU * t / 31)
+    scene = air(seconds, rng, .10, turn)
+    phase = 0.
+    for i in range(len(scene)):
         t = i / RATE
-        wavelet = (0.5 - 0.5 * math.cos(math.tau * t / 2.6)) ** 2
-        swell += 0.035 * (rng.uniform(-1, 1) - swell)
-        foam += 0.29 * (rng.uniform(-1, 1) - foam)
-        samples.append((0.22 + wavelet) * swell + 0.35 * wavelet ** 3 * foam)
-    return samples
+        phase += TAU * (91 + 4 * math.sin(TAU*t/53)) / RATE
+        blades = .70 + .30 * math.cos(phase / 5)
+        scene[i] += turn(t) * blades * (.19*math.sin(phase) + .08*math.sin(phase*2))
+    creak = strike(430, [(1, .17, .065), (1.28, .13, .055)], .33, .5)
+    for n in range(3, seconds, 8):
+        mix(scene, n + rng.random(), creak, rng.uniform(.2, .58))
+    return scene
 
 
-def night_crickets():
-    rng = random.Random(60601)
-    samples = [0.0] * FRAMES
-    start = 0.25
-    while start < SECONDS:
-        pitch = rng.uniform(3380, 3630)
-        for pulse in range(rng.randint(3, 5)):
-            offset = round((start + pulse * 0.052) * RATE)
-            for i in range(min(round(0.034 * RATE), FRAMES - offset)):
-                t = i / RATE
-                envelope = math.sin(math.pi * t / 0.034) ** 2
-                samples[offset + i] += envelope * math.sin(math.tau * pitch * t)
-        start += rng.uniform(0.59, 0.95)
-    return samples
+def rain(seconds, rng):
+    def shower(t):
+        return .25 + .80 * pass_by(t, 32, 15) + .57 * pass_by(t, 76, 12)
+    scene = air(seconds, rng, .42, shower)
+    tin = [strike(470 + n*92, [(1, .65, .013), (1.58, .33, .025)], .13)
+           for n in range(18)]
+    gutter = strike(340, [(1, .62, .047), (2.26, .22, .035)], .24, 1.2)
+    t = .04
+    while t < seconds:
+        mix(scene, t, rng.choice(tin), rng.uniform(.10, .55))
+        t += rng.expovariate(13 + 37 * shower(t))
+    t = .8
+    while t < seconds:
+        mix(scene, t, gutter, rng.uniform(.24, .53))
+        t += rng.uniform(.55, 2.3)
+    return scene
+
+
+def river(seconds, rng):
+    def wake(t):
+        return (.5 - .5 * math.cos(TAU*t/3.35 + .9*math.sin(t*.17))) ** 2
+    def wash(t):
+        return .22 + wake(t) * (.52 + .9*pass_by(t, 54, 13))
+    scene = air(seconds, rng, .055, wash)
+    foam = air(seconds, rng, .38, lambda t: wash(t) * wake(t) * .44)
+    for i in range(len(scene)):
+        t = i / RATE
+        ferry = .14 * pass_by(t, 39, 13)
+        phase = TAU*(79*t + 4*math.sin(t*.10))
+        scene[i] += foam[i] + ferry*(math.sin(phase) + .36*math.sin(phase*2))
+    return scene
+
+
+def crickets(seconds, rng):
+    scene = air(seconds, rng, .075, lambda t: .20 + .11*math.cos(t*.29))
+    for pitch, gain, spacing, start in [(3070, .35, .77, .5), (3620, .21, 1.17, 4),
+                                        (2490, .13, 1.84, 12)]:
+        length = .038
+        pulse = [math.sin(math.pi*i/(length*RATE))**2 * math.sin(TAU*pitch*i/RATE)
+                 for i in range(round(length*RATE))]
+        t = start
+        while t < seconds:
+            level = gain*(.50 + .48*math.sin(t*.083 + start))
+            for k in range(rng.randint(3, 6)):
+                mix(scene, t+k*.056, pulse, level)
+            t += spacing*rng.uniform(.8, 1.3)
+    return scene
 
 
 def dial_click():
-    # A short double impact and a damped wooden case resonance.
-    def impact(age):
-        ring = math.sin(math.tau * 870 * age) + 0.34 * math.sin(math.tau * 1580 * age)
-        return ring * math.exp(-age / 0.006)
-
-    samples = []
-    for i in range(round(0.064 * RATE)):
-        t = i / RATE
-        samples.append(impact(t) + (0.40 * impact(t - 0.012) if t >= 0.012 else 0))
-    return samples
+    def impact(t):
+        return (math.sin(TAU*870*t) + .34*math.sin(TAU*1580*t)) * math.exp(-t/.006)
+    return [impact(i/RATE) + (.40*impact(i/RATE-.012) if i/RATE >= .012 else 0)
+            for i in range(round(.064*RATE))]
 
 
-def write_wav(filename, samples, level=0.76, fade_seconds=0.06):
-    peak = max(abs(value) for value in samples)
-    pcm = bytearray(2 * len(samples))
-    fade_frames = round(fade_seconds * RATE)
+def write_wav(file, samples, level, fade_seconds):
+    peak = max(map(abs, samples))
+    pcm = bytearray(2*len(samples))
+    fade = round(fade_seconds * RATE)
     for i, value in enumerate(samples):
-        fade = min(1.0, i / fade_frames, (len(samples) - 1 - i) / fade_frames)
-        struct.pack_into("<h", pcm, 2 * i, round(level * 32767 * value * fade / peak))
-    with wave.open(str(RAW / filename), "wb") as output:
-        output.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
-        output.writeframes(pcm)
+        edge = min(1, i/fade, (len(samples)-1-i)/fade)
+        struct.pack_into("<h", pcm, 2*i, round(level*32767*value*edge/peak))
+    with wave.open(str(file), "wb") as out:
+        out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        out.writeframes(pcm)
+
+
+SCENES = [
+    ("bicycle_bell", 84, bicycle, .83),
+    ("coffee_drips", 88, coffee, .77),
+    ("noon_fan", 96, fan, .58),
+    ("rain_on_tin", 108, rain, .78),
+    ("river_water", 100, river, .79),
+    ("night_crickets", 112, crickets, .55),
+]
 
 
 if __name__ == "__main__":
-    RAW.mkdir(parents=True, exist_ok=True)
-    write_wav("bicycle_bell.wav", bicycle_bell())
-    write_wav("coffee_drips.wav", coffee_drips())
-    write_wav("noon_fan.wav", noon_fan(), level=0.44)
-    write_wav("rain_on_tin.wav", rain_on_tin())
-    write_wav("river_water.wav", river_water())
-    write_wav("night_crickets.wav", night_crickets(), level=0.40)
-    write_wav("dial_click.wav", dial_click(), level=0.33, fade_seconds=0.001)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=RAW)
+    destination = parser.parse_args().output
+    destination.mkdir(parents=True, exist_ok=True)
+    for index, (name, seconds, render, level) in enumerate(SCENES, 1):
+        scene = render(seconds, random.Random(index * 10100 + 1))
+        write_wav(destination / (name + ".wav"), scene, level, 1.2)
+        print(f"{name}: {seconds}s", flush=True)
+    write_wav(destination / "dial_click.wav", dial_click(), .33, .001)
