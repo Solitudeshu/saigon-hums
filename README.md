@@ -13,17 +13,22 @@ Trong **Android Studio**, chọn **Open** và mở thư mục **saigon-hums** c�
 .\gradlew.bat testDebugUnitTest
 .\gradlew.bat lintDebug
 .\gradlew.bat installDebug
+.\gradlew.bat connectedDebugAndroidTest
 ```
 
 Trên macOS/Linux, dùng `./gradlew`. Chọn **Saigon Hums** trong launcher của thiết bị Android API 24 trở lên.
 
-## Thử một lượt trong 75 giây
+## Thử một lượt quanh triển lãm
 
 1. **Nghe tiếng chuông.** Trong khu **Chợ sớm**, chạm biểu tượng loa đầu tiên ở hàng trên cùng. Thanh **Hành trình · 1 điểm** hiện tên **Chuông xe đầu hẻm**. Chạm thanh đó để mở phiếu, rồi nhấn **Nghe thử**. Khi nghe thấy chuông, nhấn **Dừng**.
 2. **Xem gần một trạm.** Mở hai ngón để phóng to và kéo bằng một ngón để di chuyển. Trên AVD Windows, giữ **Ctrl** và kéo chuột để mô phỏng hai ngón. Biểu tượng **bốn góc** đưa bản đồ về toàn cảnh. Biểu tượng **quyển sách** bên cạnh mở bảng chú thích.
 3. **Sửa hành trình.** Chạm loa ở khu **Mưa chiều**. Danh sách có hai dòng và bản đồ nối hai trạm. Nhấn **Xóa** cạnh chuông xe để giữ riêng trạm mưa. Chạm **tên** một dòng để đưa bản đồ tới trạm đó.
 4. **Thử bộ lọc.** Trên thanh công cụ, chọn **Khu vực → K01 · Chợ sớm** và **Loại điểm → Hội trường**. Bản đồ báo **Không có điểm phù hợp**. Chạm dòng **Mưa trên mái tôn** trong hành trình, rồi chọn **Xóa lọc và định vị**. Bạn cũng có thể chạm **×** để xóa cả hai điều kiện.
 5. **Đặt chỗ và xoay máy.** Về toàn cảnh. Ở **Sau nửa đêm**, chạm ô hội trường có ba vạch, cuối khu bên phải. Nhấn **Đăng ký** cho suất **HALL-02**. Phiếu chuyển từ **Còn 1 chỗ** sang **Đã đăng ký · Còn 0 chỗ**. Xoay ngang bằng nút xoay trên AVD để thấy sáu khu thành hai hàng và cuộn hành trình bên phải.
+
+Khi nghe, đồng hồ bên phải phím phát cho biết vị trí hiện tại và thời lượng. Kéo thanh tua để nghe đoạn sau. Chẳng hạn, ở **Nước vỗ bến sông**, thử nghe từ giây 35 để theo tiếng máy đò rồi nghe đợt sóng tới sau.
+
+Khi mở quyển sách, bảng chú thích nằm trong phiếu hành trình. Chạm **Trở về hành trình** để quay lại trạng thái mở/thu trước đó, hoặc chạm thẳng một điểm trên bản đồ để xem chi tiết điểm mới.
 
 ## Công nghệ
 
@@ -45,7 +50,7 @@ Sheet là Android View hai mức có tay nắm kéo/chạm và danh sách cuộn
 
 Trên từng trục, `screen = world × scale + offset`. Hit-test đổi tọa độ chạm về `world = (screen − offset) / scale`, rồi dùng hình học của điểm đang được vẽ. Trạm tròn nhận chạm khi `dx² + dy² ≤ r²`. Với ô chữ nhật, cả `|dx| ≤ rộng/2` và `|dy| ≤ cao/2` phải đúng. Với pinch, camera lấy điểm world dưới trung điểm hai ngón cũ, rồi đặt `offset mới = tâm mới − world × scale mới`. Tỉ lệ giới hạn từ vừa khung đến 4×. Camera căn giữa trục còn dư chỗ và chặn dịch ở mép trên trục còn lại.
 
-`ExhibitionDrawing` tạo trước Paint, nhãn, vùng bao và Path. Đường hành trình cập nhật khi nhận trạng thái chọn. Khi phóng to, vòng vẽ bỏ qua điểm nằm ngoài vùng nhìn. Giữa các thay đổi lựa chọn, cử chỉ hoặc hoạt ảnh reset, Canvas đứng yên.
+`ExhibitionDrawing` tạo trước Paint, nhãn, vùng bao và Path. Các trạm tròn thông thường có cùng bán kính được gom theo trạng thái lọc. Khi vẽ, ba lượt `Canvas.drawPoints` tạo viền, nền và chấm giữa cho cả nhóm. Khi đổi lựa chọn, ứng dụng cập nhật mảng tọa độ để trạm có dấu tích hoặc viền tiêu điểm được vẽ riêng. Loa, khóa, gian hàng và phòng giữ ký hiệu riêng. Ở mức phóng gần, ứng dụng chỉ vẽ nhãn giao với vùng nhìn. Canvas chỉ yêu cầu khung mới khi hình ảnh thay đổi.
 
 ## Thiết kế và kiểu chữ
 
@@ -55,16 +60,16 @@ Các nhãn lọc và **Xóa** dùng Bricolage Grotesque Medium ở 13sp. Quyển
 
 ## Nguồn âm thanh
 
-Sáu mẫu triển lãm là **âm thanh mô phỏng bằng code**. Chạy `python tools/generate_audio.py` để tái tạo sáu WAV dài 8 giây và tiếng nấc phím trong `app/src/main/res/raw/`. Script dùng thư viện chuẩn Python, seed cố định cho thành phần ngẫu nhiên và PCM mono 16-bit, 24 kHz.
+Sáu âm cảnh là **âm thanh mô phỏng bằng code**, tổng thời lượng **9 phút 48 giây**. Chạy `python tools/generate_audio.py` để tái tạo sáu WAV và tiếng nấc phím trong `app/src/main/res/raw/`. Script dùng thư viện chuẩn Python, seed cố định và PCM mono 16-bit, 24 kHz. Mỗi cảnh có diễn biến riêng từ đầu tới cuối.
 
-| Trạm | Tệp | Cách tạo âm |
-|---|---|---|
-| K01-T01 | `bicycle_bell.wav` | Hai lần gõ làm các họa âm chuông ngân tắt dần. |
-| K02-T01 | `coffee_drips.wav` | Từng giọt rời, lên cao độ rồi ngân nhẹ trong tách. |
-| K03-T01 | `noon_fan.wav` | Tiếng mô-tơ trầm và luồng gió điều biên theo nhịp cánh quạt. |
-| K04-T01 | `rain_on_tin.wav` | Các va chạm ngắn kích thích cộng hưởng mái tôn. |
-| K05-T01 | `river_water.wav` | Nhiễu lọc thành từng đợt sóng dâng và lắng. |
-| K06-T01 | `night_crickets.wav` | Những cụm xung cao ngắt quãng. |
+| Trạm | Tệp | Thời lượng | Diễn biến |
+|---|---|---:|---|
+| K01-T01 | `bicycle_bell.wav` | 1:24 | Năm lượt xe qua hẻm. Tiếng líp nhỏ dần sau mỗi cụm chuông. |
+| K02-T01 | `coffee_drips.wav` | 1:28 | Hai lượt rót, giọt phin mau rồi thưa, xen tiếng thìa chạm sứ. |
+| K03-T01 | `noon_fan.wav` | 1:36 | Mô-tơ đổi tốc độ nhẹ, luồng gió đảo qua lại cùng tiếng trục quạt. |
+| K04-T01 | `rain_on_tin.wav` | 1:48 | Hai đợt mưa rào khác cường độ trên mái, giọt trầm từ máng xối. |
+| K05-T01 | `river_water.wav` | 1:40 | Tiếng máy đò qua bến, sau đó sóng dâng và bọt nước tan. |
+| K06-T01 | `night_crickets.wav` | 1:52 | Ba bè dế với cao độ, nhịp gọi và quãng nghỉ riêng trên nền gió. |
 
 `PreviewPlayer` giữ một bộ phát. Đổi điểm, phát hết, xoay máy hoặc đưa app xuống nền đều dừng mẫu. Khi khởi tạo bộ phát lỗi, nút nghe cho phép thử lại.
 
@@ -74,27 +79,37 @@ Tiếng nấc `dial_click.wav` dài 64 ms mô phỏng hai va chạm sát nhau. �
 
 Các test dữ liệu kiểm số lượng, thứ tự, ID duy nhất, lưới, trạng thái gốc, bốn suất và ánh xạ sáu mẫu. Test trạng thái kiểm phép lọc AND, chống đăng ký lặp, phòng đóng và việc giữ đăng ký sau khi bỏ phòng khỏi hành trình.
 
-Từ checkout sạch `232e87b`, Gradle Wrapper đã build và cài Sound Atlas 0.1 (1) trên Medium Phone, Android 17/API 37. Với các phụ thuộc đã có trong cache, `assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest --offline --no-build-cache` đạt **19/19 unit test, 10/10 test Android**. Lint ghi **0 lỗi, 7 cảnh báo**. Activity khởi chạy nguội mất 2,864 giây. Bài test bố cục kiểm cùng 160 ID và vị trí tương đối của từng điểm trong cả hai hướng.
+Ngày 29/11/2026, Gradle Wrapper dựng và cài APK debug từ checkout sạch `c48cf65` với JBR 25.0.3 và các phụ thuộc đã lưu đệm. **19/19 unit test đạt**, lint ghi **0 lỗi, 7 cảnh báo**. **12/12 test Android đạt** trên Medium Phone, Android 17/API 37. Các bài test bao gồm bố cục 160 ID ở hai hướng, vị trí ký hiệu sau biến đổi, mở/thu chú thích, Reset trong khi phiếu đổi kích thước và giữ vé qua xoay. Activity khởi chạy nguội trong 4,016 giây ở lượt dựng sạch. APK cài để quay có SHA-256 `6861e69413c2368ba2872ed7a9ce51d12d5bb6dbbb5e7534cc2cec5a23a47a55`.
 
 Trên AVD Medium Phone API 37 (Android 17), test cử chỉ đưa hai tiếp xúc qua hệ thống nhập liệu Android và đo tâm ký hiệu trên ảnh với dung sai 2 px. Sau pan và pinch, đã chọn riêng K03-T11, K03-T12, kiểm tra trong/ngoài mép K04-G01, rồi chạm K01-T24 để đọc lý do đóng.
 
-Với 160 điểm và hành trình hai điểm, đã đo thời gian khung hình khi pan/pinch khoảng 21 giây trên Medium Phone API 37, 1080 × 2400 px. p95 là thời gian mà 95% số khung hình hoàn thành trong đó hoặc sớm hơn.
+Với 160 điểm và hành trình hai điểm, mỗi ca lặp pan và pinch hơn 20 giây trên cùng AVD, GPU host, 720 × 1600 px, density 280. p95 là thời gian mà 95% số khung hình đo được hoàn tất trong đó hoặc sớm hơn.
 
-| Trạng thái bản đồ | Số khung | p50 | p95 | Lâu nhất |
-|---|---:|---:|---:|---:|
-| Sheet thu | 513 | 19,15 ms | 23,13 ms | 69,49 ms |
-| Sheet mở | 517 | 19,01 ms | 22,72 ms | 57,26 ms |
-| Sheet mở, lọc trạm nghe khu K03 | 519 | 18,94 ms | 21,33 ms | 38,97 ms |
+| Trạng thái | p95 trước (`069b68e`) | Số khung bản mới | p50 bản mới | p95 bản mới | Lâu nhất bản mới |
+|---|---:|---:|---:|---:|---:|
+| Phiếu mở | 117,36 ms | 505 | 18,38 ms | 35,93 ms | 85,58 ms |
+| Phiếu thu | 20,46 ms | 505 | 18,17 ms | 35,69 ms | 200,59 ms |
+| Phiếu mở, lọc trạm nghe K03 | 34,52 ms | 507 | 18,13 ms | 39,41 ms | 67,04 ms |
 
-Cả ba lượt đều ghi nhận 0 lần vẽ thêm trong 1,2 giây đứng yên.
+Cả ba trạng thái của hai bản đều ghi nhận 0 lần vẽ thêm khi đứng yên trong 1,2 giây. Lượt đo sau sửa có p95 thấp hơn khi mở phiếu không lọc, cao hơn ở hai ca còn lại. Vẫn có khung chậm trên AVD, đặc biệt lúc thu phiếu. Test kiểm số lần vẽ khi đứng yên và ghi thời gian khung của toàn cửa sổ. Độ mượt và âm lượng trên thiết bị thật còn cần kiểm trực tiếp.
 
 Ở cỡ chữ 130%, màn dọc vẫn hiện đủ tên hội trường, mô tả, vé và hai dòng hành trình. Trên màn ngang, phiếu cuộn bên phải để đọc tiếp phần suất và danh sách. Trong lượt quay ở chế độ máy bay, hai lần chạm đăng ký HALL-02 chỉ lấy một chỗ. Xoay sang ngang vẫn thấy K04-T01 → K06-H01, vé đã đăng ký và 0 chỗ còn lại.
 
-Trên bản Radio Atelier trước đó (`b8feec6`), đã thử hai nhánh xóa điểm giữa, cuộn danh sách 18 trạm và phát sáu mẫu trong chế độ máy bay. Sound Atlas dùng lại sáu WAV đó. Âm sắc và âm lượng trên loa điện thoại còn chờ người nghe đánh giá.
+Đã thử hai nhánh xóa điểm giữa và cuộn danh sách 18 trạm qua xoay màn hình trên bản Sound Atlas trước khi nâng cấp âm thanh. Âm sắc và âm lượng trên loa điện thoại còn chờ người nghe đánh giá.
 
 ## Video minh họa
 
-Bản hướng dẫn **Sound Atlas** dài **1 phút 14 giây**, quay trực tiếp trên Android 17 ở chế độ máy bay và đã phát lại đến hết. Từ **00:08** chọn loa Chợ sớm, **00:13** phát chuông, **00:18** phóng to rồi về toàn cảnh, **00:25** sửa hành trình, **00:31** lọc và định vị, **00:48** đặt chỗ, **00:57** xem hành trình ngang. Video hiện được lưu cục bộ.
+**Saigon Hums — Một chuyến tham quan triển lãm âm thanh** dài **3 phút 12 giây**, quay trực tiếp từ APK `c48cf65` ở chế độ máy bay. Phụ đề tiếng Việt nằm dưới màn hình thao tác. Tiếng chuông và tiếng mưa được thu từ ứng dụng. Bản MP4 đang được lưu cục bộ, chủ dự án sẽ bổ sung đường dẫn xem trước khi nộp theo mục 5.4 của đề.
+
+| Mốc | Thao tác trong video |
+|---|---|
+| 00:00 | Xem sáu khu, mở chú thích và đọc lý do K01-T24 tạm đóng. |
+| 00:25 | Chọn chuông xe K01-T01, kéo mở Bottom Sheet, nghe, tua và dừng. |
+| 00:53 | Pinch hai ngón, pan một ngón, chọn rồi bỏ T11 sau khi phóng, đưa camera về toàn cảnh. |
+| 01:22 | Thêm trạm mưa, nghe thử, xóa chuông từ danh sách và kiểm tra tuyến trên bản đồ. |
+| 01:45 | Lọc theo khu và loại, thử tổ hợp rỗng, định vị trạm từ phiếu, Reset khi còn điều kiện rồi xóa lọc. |
+| 02:30 | Đăng ký chỗ cuối của HALL-02 lúc 20:00. |
+| 02:46 | Xoay ngang và cuộn phiếu để đối chiếu thứ tự hai điểm cùng vé đã đăng ký. |
 
 ## Nhật ký sử dụng AI
 
@@ -111,3 +126,6 @@ Bản hướng dẫn **Sound Atlas** dài **1 phút 14 giây**, quay trực ti�
 | OpenAI Codex | Sửa `MapCanvasView.onSizeChanged` để Toàn cảnh theo đúng kích thước map khi sheet đang mở. Thêm test hồi quy và đo ba trạng thái trong `MapGesturesTest`. | Tái hiện lỗi ở zoom 2,4×. Sau sửa, đo tâm K01-T02 ở vị trí vừa khung và chạm trúng ID trên bản cài. Sinh viên còn cần tự giải thích phép đổi tọa độ và vùng chạm, hoạt ảnh Reset khi sheet đổi chiều cao, cùng luồng trạng thái từ ViewModel tới Canvas và sheet. |
 | OpenAI Codex | Dựng lại ứng dụng từ Git, quay demo và đối chiếu README với `MapCamera`, `MapViewModel` và bản cài. | Kiểm hash APK trước khi quay. Tọa độ tay nắm thay đổi khi thu phiếu ngang nên công cụ quay phải đọc lại vị trí trước khi mở. Cuối lượt đã kiểm hai mã điểm, vé và trạng thái âm thanh trên AVD, rồi đối chiếu hình và tiếng trong MP4. |
 | OpenAI Codex và Figwright | Thiết kế Sound Atlas, vẽ sáu ký hiệu khu, gom công cụ bản đồ vào một hàng, đổi cách xếp khu khi xoay và viết lại hướng dẫn cho khách. | Việc đưa nút xóa lọc xuống hàng mới từng làm lệch khung camera khi Reset. Đã giữ nút trong thanh công cụ và chạy lại 19 unit test cùng 10 test thiết bị. Đối chiếu APK với năm frame xuất, kiểm 29 liên kết prototype và phát lại toàn bộ video. |
+| OpenAI Codex | Listening Edition (`069b68e`) bổ sung sáu âm cảnh dài, đồng hồ và thanh tua trong `MainActivity`, cùng bảng chú thích đặt trong phiếu. | Đối chiếu sáu WAV với APK, phát ở chế độ máy bay, thử tua tới cuối, đổi trạm, bấm Dừng, xoay và về Home. Đo giao giữa chú thích và Canvas ở hai hướng, hai cỡ chữ, hai mức mở phiếu. Lần quay đầu bị ngắt lúc đồng hồ phát đang đổi liên tục. Bản quay cuối kiểm bộ phát và lấy ảnh vị trí tua trực tiếp từ màn hình. |
+| OpenAI Codex | Bổ sung nghĩa của điểm mờ và gom lệnh vẽ các trạm thường trong `ExhibitionDrawing` (`c48cf65`). | Chạy lại test cử chỉ và hit-test, đối chiếu p50/p95 với APK trước trên cùng AVD. Các trạng thái cho kết quả khác nhau như bảng kiểm thử phía trên. |
+| OpenAI Codex | Viết kịch bản, quay cùng một phiên Android, dựng bảy chương và 34 câu phụ đề tiếng Việt. | Đối chiếu hash bản cài với APK dựng sạch, kiểm ID và vé trước/sau xoay, kiểm ảnh theo mốc phụ đề và giải mã toàn bộ MP4. Âm thanh trong bản xuất có tín hiệu ở cả hai đoạn nghe và trở về nền yên khi dừng. |
