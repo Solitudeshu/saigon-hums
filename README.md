@@ -99,7 +99,9 @@ Cả ba trạng thái của hai bản đều ghi nhận 0 lần vẽ thêm khi �
 
 ## Video minh họa
 
-**Saigon Hums — Một chuyến tham quan triển lãm âm thanh** dài **3 phút 12 giây**, quay trực tiếp từ APK `c48cf65` ở chế độ máy bay. Phụ đề tiếng Việt nằm dưới màn hình thao tác. Tiếng chuông và tiếng mưa được thu từ ứng dụng. Bản MP4 đang được lưu cục bộ, chủ dự án sẽ bổ sung đường dẫn xem trước khi nộp theo mục 5.4 của đề.
+[Xem video demo Saigon Hums trên Google Drive (3 phút 12 giây)](https://drive.google.com/file/d/18Vg934ugpusm9oEvmEAFmY8u6H5imuoV/view?usp=sharing)
+
+**Saigon Hums — Một chuyến tham quan triển lãm âm thanh** được quay trực tiếp từ APK `c48cf65` ở chế độ máy bay. Phụ đề tiếng Việt nằm dưới màn hình thao tác. Tiếng chuông và tiếng mưa được thu từ ứng dụng.
 
 | Mốc | Thao tác trong video |
 |---|---|
