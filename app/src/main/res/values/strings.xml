@@ -10,7 +10,7 @@
     <string name="map_description">Sơ đồ triển lãm, sáu khu và 160 điểm tham quan</string>
     <string name="zone_filter_label">Khu vực</string>
     <string name="type_filter_label">Loại điểm</string>
-    <string name="legend_text"><b>Loại điểm</b>\n⊙  Trạm nghe · loa ở trạm có âm mẫu\n▣  Gian hàng\n＋  Phòng workshop\nⅢ  Hội trường\n\n<b>Trạng thái</b>\nViền xanh mực · Có thể ghé\n✔  Nền đỏ gạch · Trong hành trình\n🔒  Nền xám · Tạm đóng\nViền son · Điểm đang xem\nNét son · Thứ tự hành trình</string>
+    <string name="legend_text"><b>Loại điểm</b>\n⊙  Trạm nghe · loa ở trạm có âm mẫu\n▣  Gian hàng\n＋  Phòng workshop\nⅢ  Hội trường\n\n<b>Trạng thái</b>\nViền xanh mực · Có thể ghé\n✔  Nền đỏ gạch · Trong hành trình\n🔒  Nền xám · Tạm đóng\nViền son · Điểm đang xem\nNét son · Thứ tự hành trình\nĐiểm mờ · Ngoài bộ lọc hiện tại và không nhận chạm</string>
     <string name="itinerary_count">Hành trình · %1$d điểm</string>
     <string name="tap_hint">Chạm một điểm để bắt đầu</string>
     <string name="gesture_hint">Thử chạm hình loa đầu khu Chợ sớm để nghe chuông xe. Mở hai ngón để xem mã trạm.</string>

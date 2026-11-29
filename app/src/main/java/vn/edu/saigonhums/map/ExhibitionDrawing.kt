@@ -82,6 +82,58 @@ internal class ExhibitionDrawing(context: Context, private val zones: List<Zone>
         (floor and 0x00ffffff) or (180 shl 24), android.graphics.PorterDuff.Mode.SRC_ATOP)
     private var focusId: String? = null
 
+    // Ordinary stations share a ring and centre dot. Keep their world coordinates together
+    // so a camera move only submits three point draws per radius and filter group.
+    private class StationDots(val radius: Float, val indices: List<Int>) {
+        val visible = FloatArray(indices.size * 2)
+        val muted = FloatArray(indices.size * 2)
+        var visibleSize = 0
+        var mutedSize = 0
+    }
+    private val dots = points.indices.filter { i ->
+        val point = points[i]
+        point.type == PointType.STATION && point.access == Access.Open &&
+            point.sound == null && point.footprint is Footprint.Circle
+    }.groupBy { (points[it].footprint as Footprint.Circle).radius }
+        .map { (radius, indices) -> StationDots(radius, indices) }
+    private val batched = BooleanArray(points.size)
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+
+    init { updateDots() }
+
+    private fun updateDots() {
+        for (group in dots) {
+            group.visibleSize = 0
+            group.mutedSize = 0
+            for (i in group.indices) {
+                batched[i] = !chosen[i] && points[i].id != focusId
+                if (!batched[i]) continue
+                val shape = points[i].footprint
+                if (matches[i]) {
+                    group.visible[group.visibleSize++] = shape.x
+                    group.visible[group.visibleSize++] = shape.y
+                } else {
+                    group.muted[group.mutedSize++] = shape.x
+                    group.muted[group.mutedSize++] = shape.y
+                }
+            }
+        }
+    }
+
+    private fun drawDots(canvas: Canvas, coords: FloatArray, size: Int, radius: Float, muted: Boolean) {
+        if (size == 0) return
+        dotPaint.colorFilter = if (muted) faded else null
+        dotPaint.color = open
+        dotPaint.strokeWidth = radius * 2 + 1.5f
+        canvas.drawPoints(coords, 0, size, dotPaint)
+        dotPaint.color = floor
+        dotPaint.strokeWidth = radius * 2 - 1.5f
+        canvas.drawPoints(coords, 0, size, dotPaint)
+        dotPaint.color = open
+        dotPaint.strokeWidth = 5f
+        canvas.drawPoints(coords, 0, size, dotPaint)
+    }
+
     fun select(state: MapSelection) {
         focusId = state.focusId
         val ids = state.itinerary.toSet()
@@ -89,6 +141,7 @@ internal class ExhibitionDrawing(context: Context, private val zones: List<Zone>
             chosen[i] = points[i].id in ids
             matches[i] = state.filter.matches(points[i])
         }
+        updateDots()
         route.rewind()
         state.itinerary.forEachIndexed { index, id ->
             val shape = byId.getValue(id).footprint
@@ -126,10 +179,22 @@ internal class ExhibitionDrawing(context: Context, private val zones: List<Zone>
         canvas.drawPath(route, line)
         code.textSize = 7f
         code.color = ink
+        for (group in dots) {
+            drawDots(canvas, group.visible, group.visibleSize, group.radius, false)
+            drawDots(canvas, group.muted, group.mutedSize, group.radius, true)
+        }
         canvas.getClipBounds(visible)
         for (i in points.indices) {
             if (!Rect.intersects(visible, drawBounds[i])) continue
             val tint = if (matches[i]) null else faded
+            if (batched[i]) {
+                if (detailed) {
+                    val circle = points[i].footprint as Footprint.Circle
+                    code.colorFilter = tint
+                    canvas.drawText(labels[i], circle.x, circle.y + circle.radius + 7.5f, code)
+                }
+                continue
+            }
             fill.colorFilter = tint
             line.colorFilter = tint
             code.colorFilter = tint
